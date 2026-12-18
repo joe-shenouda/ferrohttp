@@ -4,6 +4,10 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Changed
+
+- Moved the macOS GPUI desktop check into its own macOS GPUI Desktop Check workflow (runs on PRs, main pushes and tags) so macOS runner queue cancellations no longer block the required ci-ok check on Ubuntu + Windows.
+
 ## [0.1.1] - 2026-12-18
 
 ### Changed
