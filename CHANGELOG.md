@@ -4,6 +4,8 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-18
+
 ### Changed
 
 - Rewrote README with why-it-exists, comparison table, Quick Start, MCP/env sections and collapsed reference details; fixed the @host/base_url mismatch.
