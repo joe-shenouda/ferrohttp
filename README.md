@@ -1,6 +1,20 @@
+<div align="center">
+
 # ferrohttp
 
-A blazing-fast, native Rust + GPUI desktop API client, headless CLI test runner, and built-in stdio MCP server that stores every request as plain Git-tracked `.http` and YAML files.
+**A blazing-fast, native Rust + GPUI desktop API client, headless CLI test runner, and built-in stdio MCP server that stores every request as plain Git-tracked `.http` and YAML files.**
+
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![CI](https://github.com/joe-shenouda/ferrohttp/actions/workflows/ci.yml/badge.svg)](https://github.com/joe-shenouda/ferrohttp/actions/workflows/ci.yml)
+[![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/joe-shenouda/ferrohttp/badge)](https://securityscorecards.dev/viewer/?uri=github.com/joe-shenouda/ferrohttp)
+[![Rust stable](https://img.shields.io/badge/rust-stable-orange.svg)](https://www.rust-lang.org/)
+[![Zero cloud](https://img.shields.io/badge/cloud%20accounts-0-brightgreen.svg)](#security)
+
+![ferrohttp CLI listing requests, running assertions, importing Postman and starting the MCP server](docs/assets/demo.gif)
+
+</div>
+
+---
 
 - **Zero cloud accounts, zero telemetry, 100% offline by default.**
 - **Zero Electron/WebView overhead** — the desktop client is drawn natively with GPUI.
@@ -19,11 +33,22 @@ A blazing-fast, native Rust + GPUI desktop API client, headless CLI test runner,
 ferrohttp/
 ├── Cargo.toml
 ├── AGENTS.md
+├── CONTRIBUTING.md
+├── CHANGELOG.md
 ├── SECURITY.md
 ├── LICENSE
+├── docs/assets/demo.gif
 ├── .ferro/env.yaml
 ├── requests/example.http
-├── .github/workflows/ci.yml
+├── .github/
+│   ├── workflows/
+│   │   ├── ci.yml
+│   │   ├── dependabot-auto-merge.yml
+│   │   └── scorecard.yml
+│   ├── dependabot.yml
+│   ├── CODEOWNERS
+│   ├── PULL_REQUEST_TEMPLATE.md
+│   └── ISSUE_TEMPLATE/
 └── crates/
     ├── ferro-core/
     │   ├── src/{lib,model,parser,runner,importers}.rs
@@ -49,6 +74,8 @@ sudo apt-get update && sudo apt-get install -y \
   libxkbcommon-x11-dev libxcb1-dev libx11-dev libvulkan-dev \
   libegl1-mesa-dev libgl1-mesa-dev
 ```
+
+CI runs `cargo test -p ferro-core -p ferro-cli`, the release CLI build, the CLI smoke check and `cargo check -p ferro-ui` on Ubuntu and Windows with the stable Rust toolchain; macOS also passed the initial matrix run.
 
 ## CLI
 
@@ -140,6 +167,10 @@ Shortcuts: `Ctrl/Cmd+Enter` sends the selected request, `Ctrl/Cmd+R` reloads the
 ## Security
 
 See [SECURITY.md](SECURITY.md). Never commit `.ferro/secrets.env`.
+
+## Contributing
+
+Contributions are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for development setup, ground rules and the pull-request checklist. Release history lives in [CHANGELOG.md](CHANGELOG.md), and questions or ideas are welcome in [Discussions](https://github.com/joe-shenouda/ferrohttp/discussions).
 
 ## License
 

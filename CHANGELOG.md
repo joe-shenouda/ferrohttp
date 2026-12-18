@@ -1,0 +1,15 @@
+# Changelog
+
+All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+## [0.1.0] - 2026-12-18
+
+### Added
+
+- Initial release: native Rust workspace with `ferro-core`, `ferro-cli` (`ferrohttp`) and the GPUI desktop client `ferro-ui` (`ferrohttp-ui`).
+- `.http` parser, `{{var}}` / `{{$env.NAME}}` interpolation, plain-Git collection discovery, assertion engine (status, latency_ms, body, header.<name>, json.<path>; ==, !=, <, <=, >, >=, contains) and reqwest/rustls executor with redacted sensitive headers.
+- Importers for Postman v2.1 JSON, OpenAPI 3.x JSON and raw cURL commands.
+- Headless CLI (`list`, `run`, `import`, `mcp`) and JSON-RPC 2.0 stdio MCP server exposing `list_requests`, `run_request`, `run_collection` and `import_curl`.
+- Cross-platform CI (Ubuntu and Windows) covering core/CLI tests, release CLI build and GPUI desktop check; 4 integration tests.

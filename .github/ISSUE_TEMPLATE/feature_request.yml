@@ -1,0 +1,19 @@
+name: Feature request
+description: Suggest a parser capability, assertion operator, importer, MCP tool or desktop client improvement.
+title: "[feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What API-testing workflow or gap is not covered yet?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed behaviour
+      description: Include example .http syntax or CLI output and whether it stays 100% local and offline by default.
+    validations:
+      required: true

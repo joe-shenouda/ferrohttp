@@ -1,0 +1,27 @@
+name: Bug report
+description: Report a parser, runner, importer, MCP or desktop client problem.
+title: "[bug]: "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: Include the command or .http snippet, expected vs actual behaviour and exit code.
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: OS, Rust version (rustc --version), ferrohttp version and which crate or binary is affected.
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Output or error logs
+      description: Redact secrets, tokens and private URLs before pasting.
+      render: shell
+    validations:
+      required: false
