@@ -2,7 +2,9 @@
 
 # ferrohttp
 
-**A blazing-fast, native Rust + GPUI desktop API client, headless CLI test runner, and built-in stdio MCP server that stores every request as plain Git-tracked `.http` and YAML files.**
+**Ditch bloated Electron API clients and forced cloud logins.**
+
+A blazing-fast, **native Rust + GPUI** desktop API client, headless CI assertion runner, and built-in **stdio MCP server** that stores every request as plain Git-tracked `.http` files—zero cloud accounts, zero telemetry, 100% offline by default.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![CI](https://github.com/joe-shenouda/ferrohttp/actions/workflows/ci.yml/badge.svg)](https://github.com/joe-shenouda/ferrohttp/actions/workflows/ci.yml)
@@ -10,63 +12,101 @@
 [![Rust stable](https://img.shields.io/badge/rust-stable-orange.svg)](https://www.rust-lang.org/)
 [![Zero cloud](https://img.shields.io/badge/cloud%20accounts-0-brightgreen.svg)](#security)
 
-![ferrohttp CLI listing requests, running assertions, importing Postman and starting the MCP server](docs/assets/demo.gif)
+![ferrohttp demo](docs/assets/demo.gif)
 
 </div>
 
 ---
 
-- **Zero cloud accounts, zero telemetry, 100% offline by default.**
-- **Zero Electron/WebView overhead** — the desktop client is drawn natively with GPUI.
-- **Pure-Rust TLS** via `reqwest` + `rustls-tls` (no system OpenSSL dependency).
-- **Plain-Git storage** — every collection is a human-readable, diffable `.http` file.
+## Why ferrohttp Exists
 
-## Workspace
+Modern API clients turned a simple job—sending HTTP requests and sharing collections with your team—into a 1 GB Electron app that demands a cloud login, traps requests in proprietary databases, and lags every time you launch it.
 
-| Crate | Type | Responsibility |
-| :--- | :--- | :--- |
-| `ferro-core` | Library | `.http` parser, variable/secret interpolation, reqwest/rustls executor, assertion engine, Postman v2.1 / cURL / OpenAPI 3.x importers. |
-| `ferro-cli` | Binary (`ferrohttp`) | Headless CI test runner, collection listing, importers, and JSON-RPC 2.0 stdio MCP server. |
-| `ferro-ui` | Binary (`ferrohttp-ui`) | Native GPUI desktop client: collection sidebar, request view, Send shortcut, response/assertion inspector. |
+**ferrohttp** ships three tools powered by one fast Rust engine (`ferro-core`):
 
-```text
-ferrohttp/
-├── Cargo.toml
-├── AGENTS.md
-├── CONTRIBUTING.md
-├── CHANGELOG.md
-├── SECURITY.md
-├── LICENSE
-├── docs/assets/demo.gif
-├── .ferro/env.yaml
-├── requests/example.http
-├── .github/
-│   ├── workflows/
-│   │   ├── ci.yml
-│   │   ├── dependabot-auto-merge.yml
-│   │   └── scorecard.yml
-│   ├── dependabot.yml
-│   ├── CODEOWNERS
-│   ├── PULL_REQUEST_TEMPLATE.md
-│   └── ISSUE_TEMPLATE/
-└── crates/
-    ├── ferro-core/
-    │   ├── src/{lib,model,parser,runner,importers}.rs
-    │   └── tests/integration.rs
-    ├── ferro-cli/src/{main,mcp}.rs
-    └── ferro-ui/src/main.rs
-```
+1. **A Native GPU Desktop Client (`ferrohttp-ui`):** Drawn directly on Metal / DirectX / Vulkan with **GPUI** (the GPU UI framework powering Zed)—no Chromium, no WebView, no login screen.
+2. **A Headless CI Test Runner (`ferrohttp run`):** Run the exact same `.http` files in GitHub Actions or your terminal with inline `# @assert` checks (`status`, `latency_ms`, `json.path`, `header`, `body`).
+3. **A Built-In MCP Server (`ferrohttp mcp`):** Let Claude Code, Codex CLI, Cursor, or Windsurf execute your saved requests and verify real endpoints—with `Authorization`, `Cookie`, and `X-Api-Key` headers automatically redacted.
 
-## Build & test
+---
+
+## How ferrohttp Compares
+
+| Capability | Postman | Bruno / Hoppscotch | **ferrohttp** |
+| :--- | :--- | :--- | :--- |
+| **UI Runtime** | Electron (Chromium) | Electron / Web | **Native Rust + GPUI (zero WebView)** |
+| **Cloud Account Required** | Yes (core sync) | Optional | **Never (100% offline)** |
+| **Collection Format** | Proprietary cloud/JSON | Custom `.bru` / JSON | **Standard Git-tracked `.http` + YAML** |
+| **CI Assertion Runner** | Separate CLI (Newman) | Separate CLI | **Same binary (`ferrohttp run`)** |
+| **AI Coding Agent MCP** | No | No | **Built-in (`ferrohttp mcp`, 4 tools)** |
+| **TLS Stack** | Node / OpenSSL | Node / OpenSSL | **Pure-Rust `rustls` (zero OpenSSL)** |
+
+---
+
+## Quick Start (60 Seconds)
+
+### 1. Download or Build
+Download a prebuilt binary from [Releases](https://github.com/joe-shenouda/ferrohttp/releases), or build locally with stable Rust:
 
 ```bash
-cargo test -p ferro-core -p ferro-cli
+git clone https://github.com/joe-shenouda/ferrohttp.git
+cd ferrohttp
 cargo build --release -p ferro-cli
-cargo check -p ferro-ui
+```
+
+### 2. Write & Run Plain-Git Requests
+Every collection is plain text you can review in Git pull requests (`requests/example.http`):
+
+```http
+### Health Check
+# @assert status == 200
+# @assert json.status == ok
+# @assert latency_ms < 500
+GET {{base_url}}/api/{{api_version}}/health
+Accept: application/json
+
+### Create Item
+# @assert status == 201
+# @assert json.created == true
+POST {{base_url}}/api/{{api_version}}/items
+Content-Type: application/json
+Authorization: Bearer {{$env.API_TOKEN}}
+
+{
+  "name": "ferro-widget",
+  "enabled": true
+}
+```
+
+Execute from your terminal or CI (`0` = all assertions passed, `1` = assertion failed, `2` = config/transport error):
+
+```bash
+# List every discovered .http request in your repository
+./target/release/ferrohttp list --root .
+
+# Run one request or every collection against an environment
+./target/release/ferrohttp run "Health Check" --root . --env local
+./target/release/ferrohttp run --root . --env local --json
+```
+
+### 3. Migrate Off Postman, OpenAPI, or cURL in One Command
+
+```bash
+ferrohttp import postman collection.json -o requests/postman.http
+ferrohttp import openapi openapi.json -o requests/openapi.http
+ferrohttp import curl 'curl -X POST https://example.com/items -H "Content-Type: application/json" -d "{\"ok\":true}"' -o requests/item.http
+```
+
+### 4. Launch the Native GPUI Desktop Client
+
+```bash
 cargo run --release -p ferro-ui -- .
 ```
 
-On Debian/Ubuntu the GPUI desktop crate needs the Wayland/X11/Vulkan and font/audio development libraries:
+**What `v0.1.0` includes visually:** Sidebar collection tree with color-coded HTTP method badges, top URL bar, keyboard-driven execution (`Ctrl/Cmd+Enter` sends, `Ctrl/Cmd+R` reloads `.http` edits from disk, `Up/Down` switches requests, `Ctrl/Cmd+Q` quits), live HTTP status/latency/byte metrics, inline PASS/FAIL assertion badges, and response viewer.
+
+<details>
+<summary><strong>Linux GPUI build dependencies (Debian/Ubuntu)</strong></summary>
 
 ```bash
 sudo apt-get update && sudo apt-get install -y \
@@ -75,73 +115,13 @@ sudo apt-get update && sudo apt-get install -y \
   libegl1-mesa-dev libgl1-mesa-dev
 ```
 
-CI runs `cargo test -p ferro-core -p ferro-cli`, the release CLI build, the CLI smoke check and `cargo check -p ferro-ui` on Ubuntu and Windows with the stable Rust toolchain; macOS also passed the initial matrix run.
+</details>
 
-## CLI
+---
 
-```bash
-# List every discovered .http request
-cargo run -p ferro-cli -- list --root .
+## Connect Your AI Coding Agent via MCP
 
-# Run one request (or all requests when target is omitted)
-cargo run -p ferro-cli -- run "Health Check" --root . --env local
-cargo run -p ferro-cli -- run --root . --env local --json
-
-# Import Postman v2.1 JSON, OpenAPI 3.x JSON, or a raw cURL command
-cargo run -p ferro-cli -- import postman collection.json -o requests/postman.http
-cargo run -p ferro-cli -- import openapi openapi.json -o requests/openapi.http
-cargo run -p ferro-cli -- import curl 'curl -X POST https://example.com/items -H "Content-Type: application/json" -d "{\"ok\":true}"'
-```
-
-`--root` is global and may be placed before or after the subcommand. `run` exits `0` when every assertion passes, `1` when an assertion fails, and `2` on a configuration or transport error.
-
-### Plain-Git format
-
-```http
-@host = http://127.0.0.1:8080
-
-### Health Check
-# @assert status == 200
-# @assert json.status == ok
-# @assert latency_ms < 500
-GET {{host}}/api/{{api_version}}/health
-Accept: application/json
-```
-
-Requests in a file are separated by `### Name` headers. Supported assertion targets are `status`, `latency_ms`, `body`, `header.<name>`, and `json.<dot.path>`; supported operators are `==`, `!=`, `<`, `<=`, `>`, `>=`, and `contains`.
-
-### Environments & secrets
-
-`.ferro/env.yaml` is committed and holds non-secret values per environment:
-
-```yaml
-default: local
-environments:
-  local:
-    base_url: "http://127.0.0.1:8080"
-    api_version: "v1"
-```
-
-Keep credentials out of Git:
-
-- `.ferro/secrets.env` is gitignored and read automatically (`API_TOKEN=...`).
-- `{{$env.API_TOKEN}}` resolves from the OS environment first, then `.ferro/secrets.env`.
-- Precedence: OS environment via explicit `$env.` > `.ferro/secrets.env` > active `.ferro/env.yaml` profile > file-local `@var`.
-
-`Authorization`, `Cookie`, `Set-Cookie`, `X-Api-Key`, and `Proxy-Authorization` response headers are redacted as `[REDACTED]` in reports.
-
-## MCP server
-
-`ferrohttp mcp --root .` speaks JSON-RPC 2.0 over stdin/stdout and exposes four tools to coding agents:
-
-| Tool | Arguments | Behavior |
-| :--- | :--- | :--- |
-| `list_requests` | `{}` | Lists request IDs, names, methods, URLs and assertion counts. |
-| `run_request` | `{"id":"...","env":"local"}` | Runs one request and returns status, latency, redacted headers, body and assertion results. |
-| `run_collection` | `{"env":"local"}` | Runs every request and returns a pass/fail summary. |
-| `import_curl` | `{"name":"...","curl":"..."}` | Converts a cURL command into a `.http` block. |
-
-Example MCP client configuration:
+Point Claude Code, Codex CLI, Cursor, or Windsurf at `ferrohttp mcp` so your coding agent can verify real endpoints instead of guessing whether its patch works:
 
 ```json
 {
@@ -154,24 +134,95 @@ Example MCP client configuration:
 }
 ```
 
-Stdout is reserved for JSON-RPC frames; diagnostics go to stderr.
+| MCP Tool | Arguments | Behavior |
+| :--- | :--- | :--- |
+| `list_requests` | `{}` | Lists discovered `.http` request IDs, methods, URLs, and assertion counts. |
+| `run_request` | `{"id": "...", "env": "local"}` | Runs one request and returns status, latency, redacted headers, body, and assertion results. |
+| `run_collection` | `{"env": "local"}` | Runs every request in the workspace and returns a pass/fail summary. |
+| `import_curl` | `{"name": "...", "curl": "..."}` | Converts a raw cURL string into formatted `.http` syntax. |
 
-## Desktop client
+Stdout is strictly reserved for JSON-RPC 2.0 frames; diagnostics go to stderr.
 
-```bash
-cargo run --release -p ferro-ui -- .
+---
+
+## Environments & Secret Hygiene
+
+Commit non-secret hostnames in `.ferro/env.yaml`:
+
+```yaml
+default: local
+environments:
+  local:
+    base_url: "http://127.0.0.1:8080"
+    api_version: "v1"
 ```
 
-Shortcuts: `Ctrl/Cmd+Enter` sends the selected request, `Ctrl/Cmd+R` reloads the workspace, `Up`/`Down` change selection, and `Ctrl/Cmd+Q` quits.
+Keep real credentials out of Git:
+* Store local secrets in gitignored `.ferro/secrets.env` (`API_TOKEN=...`) or export them in your shell.
+* Reference them via `{{$env.API_TOKEN}}`.
+* **Precedence:** OS environment (`$env.`) > `.ferro/secrets.env` > active `.ferro/env.yaml` profile > file-local `@var`.
+* **Automatic redaction:** `Authorization`, `Cookie`, `Set-Cookie`, `X-Api-Key`, and `Proxy-Authorization` headers are masked as `[REDACTED]` in reports and MCP tool responses.
 
-## Security
+---
 
-See [SECURITY.md](SECURITY.md). Never commit `.ferro/secrets.env`.
+<details>
+<summary><strong>Workspace Architecture & Testing</strong> (click to expand)</summary>
 
-## Contributing
+| Crate | Type | Responsibility |
+| :--- | :--- | :--- |
+| `ferro-core` | Library | `.http` parser, variable/secret interpolation, `reqwest`/`rustls` executor, assertion engine, Postman/cURL/OpenAPI importers. |
+| `ferro-cli` | Binary (`ferrohttp`) | Headless CI test runner, importers, and JSON-RPC 2.0 stdio MCP server (zero GPU/display deps). |
+| `ferro-ui` | Binary (`ferrohttp-ui`) | Native GPUI desktop client (Metal / DirectX / Vulkan). |
 
-Contributions are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for development setup, ground rules and the pull-request checklist. Release history lives in [CHANGELOG.md](CHANGELOG.md), and questions or ideas are welcome in [Discussions](https://github.com/joe-shenouda/ferrohttp/discussions).
+Run tests (includes live local `TcpListener` HTTP mock server tests):
 
-## License
+```bash
+cargo test -p ferro-core -p ferro-cli
+cargo check -p ferro-ui
+```
 
-MIT © Joe Shenouda
+</details>
+
+<details>
+<summary><strong>Assertions, CLI Reference & Project Layout</strong> (click to expand)</summary>
+
+Requests in a file are separated by `### Name` headers. Supported assertion targets are `status`, `latency_ms`, `body`, `header.<name>`, and `json.<dot.path>`; supported operators are `==`, `!=`, `<`, `<=`, `>`, `>=`, and `contains`.
+
+`--root` is global and may be placed before or after the subcommand. CLI subcommands: `list`, `run [target]`, `import postman|openapi|curl`, and `mcp`.
+
+```text
+ferrohttp/
+├── Cargo.toml
+├── AGENTS.md
+├── CONTRIBUTING.md
+├── CHANGELOG.md
+├── SECURITY.md
+├── docs/assets/demo.gif
+├── .ferro/env.yaml
+├── requests/example.http
+├── .github/
+│   ├── workflows/{ci,release,dependabot-auto-merge,scorecard}.yml
+│   ├── dependabot.yml
+│   ├── CODEOWNERS
+│   ├── PULL_REQUEST_TEMPLATE.md
+│   └── ISSUE_TEMPLATE/
+└── crates/
+    ├── ferro-core/src/{lib,model,parser,runner,importers}.rs
+    ├── ferro-core/tests/integration.rs
+    ├── ferro-cli/src/{main,mcp}.rs
+    └── ferro-ui/src/main.rs
+```
+
+</details>
+
+## Roadmap & Contributing
+
+- [x] Plain-Git `.http` parser, variable/secret resolution, and `# @assert` engine
+- [x] Postman v2.1, OpenAPI 3.x, and cURL importers
+- [x] Built-in 4-tool stdio MCP server with automatic header redaction
+- [x] Native Rust + GPUI desktop client (`v0.1.0`)
+- [ ] Request chaining via `# @capture token = json.access_token` (`good first issue`)
+- [ ] Insomnia v4 JSON importer (`good first issue`)
+- [ ] Inline editable URL/header/body buffers & JSON pretty-printer in `ferro-ui` (`good first issue`)
+
+See [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md), and [CHANGELOG.md](CHANGELOG.md). Licensed under **MIT**.
