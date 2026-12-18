@@ -4,6 +4,16 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Changed
+
+- Rewrote README with why-it-exists, comparison table, Quick Start, MCP/env sections and collapsed reference details; fixed the @host/base_url mismatch.
+- CI now also builds and checks on macOS so Metal GPUI builds stay covered.
+- Dependabot auto-merge now matches the real fetch-metadata update-type values and only auto-merges patch and minor updates (never major).
+
+### Added
+
+- Release workflow publishing prebuilt ferrohttp CLI and GPUI desktop archives for Linux x86_64, macOS arm64 and Windows x86_64.
+
 ## [0.1.0] - 2026-12-18
 
 ### Added
