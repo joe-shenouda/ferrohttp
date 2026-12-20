@@ -52,7 +52,18 @@ jobs:
 
   ci-ok:
     needs: [core-and-cli, gpui-desktop-check]
+    if: always()
     runs-on: ubuntu-latest
     steps:
       - name: All required CI jobs passed
-        run: echo "All CI checks passed."
+        env:
+          CORE_AND_CLI_RESULT: ${{ needs.core-and-cli.result }}
+          GPUI_DESKTOP_CHECK_RESULT: ${{ needs.gpui-desktop-check.result }}
+        run: |
+          echo "core-and-cli: $CORE_AND_CLI_RESULT"
+          echo "gpui-desktop-check: $GPUI_DESKTOP_CHECK_RESULT"
+          if [ "$CORE_AND_CLI_RESULT" != "success" ] || [ "$GPUI_DESKTOP_CHECK_RESULT" != "success" ]; then
+            echo "One or more required CI jobs did not succeed"
+            exit 1
+          fi
+          echo "All CI checks passed."
