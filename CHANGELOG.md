@@ -9,6 +9,7 @@ All notable changes to this project are documented here. The format follows [Kee
 - Explicit MCP tool annotations (`title`, `readOnlyHint`, `destructiveHint`, `idempotentHint`, `openWorldHint`) on `list_requests`, `run_request`, `run_collection`, and `import_curl`.
 - Black-box stdio MCP integration tests covering tool discovery, annotations, and all four tools by name.
 - M8ven trust badge in the README.
+- Dedicated project page at https://www.shenouda.nl/ferrohttp/ (source in `docs/shenouda-page/index.html`), with the Cargo/workspace Homepage now pointing there while Repository stays on GitHub.
 
 ### Changed
 
