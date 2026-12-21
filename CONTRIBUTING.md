@@ -24,7 +24,7 @@ sudo apt-get update && sudo apt-get install -y \
 
 - Keep `ferro-core` 100% free of GPUI/display imports; it must stay usable headlessly in CI.
 - Never log to stdout in `crates/ferro-cli/src/mcp.rs`; stdout is reserved for JSON-RPC 2.0 frames and diagnostics go to stderr.
-- Add integration tests in `crates/ferro-core/tests/integration.rs` for every new assertion operator or importer.
+- Add integration tests in `crates/ferro-core/tests/integration.rs` for every new assertion operator or importer, and black-box stdio tests in `crates/ferro-cli/tests/mcp_tools.rs` for every new or changed MCP tool.
 - Keep zero cloud accounts, zero telemetry and 100% offline-by-default behaviour: network connections happen only to URLs explicitly executed by the user.
 - Never commit `.ferro/secrets.env`; credentials are resolved with `{{$env.NAME}}` from the OS environment or the gitignored secrets file.
 - Sensitive response headers (`Authorization`, `Cookie`, `Set-Cookie`, `X-Api-Key`, `Proxy-Authorization`) must stay redacted as `[REDACTED]` in CLI and MCP reports.
