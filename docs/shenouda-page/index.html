@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-DYDFW7EL6L"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-DYDFW7EL6L');
+</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#07111f">
+<title>ferrohttp — Native Rust + GPUI API Client, CLI Runner &amp; MCP Server</title>
+<meta name="description" content="ferrohttp is a fast, local-first API client with a native GPUI desktop app, headless CLI assertion runner, and built-in stdio MCP server that stores every request as plain Git-tracked .http and YAML files.">
+<meta name="author" content="Joseph Shenouda">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<link rel="canonical" href="https://www.shenouda.nl/ferrohttp/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Joseph Shenouda">
+<meta property="og:title" content="ferrohttp — Native Rust + GPUI API Client, CLI Runner &amp; MCP Server">
+<meta property="og:description" content="Zero-cloud API client with a native GPUI desktop app, headless CI assertion runner, Postman/OpenAPI/cURL importers, and a built-in annotated stdio MCP server. Requests stay as plain Git-tracked .http files.">
+<meta property="og:url" content="https://www.shenouda.nl/ferrohttp/">
+<meta property="og:image" content="https://www.shenouda.nl/og/v2/home.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="ferrohttp — Native Rust + GPUI API Client, CLI Runner &amp; MCP Server">
+<meta name="twitter:description" content="Zero-cloud API client with a native GPUI desktop app, headless CI assertion runner, and built-in annotated stdio MCP server — stored as plain Git-tracked .http files.">
+<meta name="twitter:image" content="https://www.shenouda.nl/og/v2/home.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"ferrohttp","alternateName":"ferrohttp-ui","url":"https://www.shenouda.nl/ferrohttp/","description":"Fast local-first API client with a native Rust + GPUI desktop app, headless CLI assertion runner, and built-in stdio MCP server with plain-Git .http collections.","applicationCategory":"DeveloperApplication","operatingSystem":"Windows, macOS, Linux","inLanguage":"en","softwareVersion":"0.1.1","license":"https://opensource.org/licenses/MIT","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"sameAs":["https://github.com/joe-shenouda/ferrohttp","https://m8ven.ai/mcp/joe-shenouda/ferrohttp"],"author":{"@type":"Person","name":"Joseph Shenouda","url":"https://www.shenouda.nl/"},"publisher":{"@type":"Person","name":"Joseph Shenouda","url":"https://www.shenouda.nl/"}}</script>
+<style>
+@font-face{font-family:'DM Sans';font-style:normal;font-weight:400;src:url(/cf-fonts/v/dm-sans/5.2.8/latin/wght/normal.woff2) format('woff2');font-display:swap;}
+:root{
+  --navy:#07111f; --navy-2:#0c1a2b; --ink:#102033; --body:#46566b; --muted:#718095;
+  --line:#dfe6ed; --soft:#f5f8fa; --soft-2:#edf5f4; --white:#fff;
+  --teal:#0d8f7d; --teal-2:#28c7a9; --teal-pale:#e8f8f5;
+  --shadow:0 24px 70px rgba(7,17,31,.12); --shadow-sm:0 10px 32px rgba(7,17,31,.08);
+  --radius:22px; --radius-sm:14px;
+  --sans:'DM Sans',system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  --display:'Manrope','DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{margin:0;font-family:var(--sans);color:var(--ink);background:var(--white);line-height:1.65;-webkit-font-smoothing:antialiased}
+a{color:var(--teal);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+img,svg{max-width:100%}
+.hero-grid>*,.split>*{min-width:0}
+.nav{position:sticky;top:0;z-index:20;background:rgba(7,17,31,.94);backdrop-filter:blur(10px);border-bottom:1px solid rgba(255,255,255,.08)}
+.nav-inner{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-top:14px;padding-bottom:14px}
+.brand{display:flex;align-items:center;gap:10px;color:#fff;font-weight:700;letter-spacing:-.01em;font-family:var(--display)}
+.brand-mark{display:inline-flex;width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,var(--teal),var(--teal-2));align-items:center;justify-content:center;color:#04110f;font-weight:800;font-size:13px}
+.nav-links{display:flex;gap:18px;align-items:center;flex-wrap:wrap;font-size:14px}
+.nav-links a{color:#c8d6e4}
+.nav-links a:hover{color:#fff;text-decoration:none}
+.hero{background:radial-gradient(1100px 480px at 78% -8%,rgba(40,199,169,.25),transparent 62%),radial-gradient(800px 400px at 0% 100%,rgba(13,143,125,.22),transparent 60%),var(--navy);color:#fff;padding:76px 0 64px;overflow:hidden}
+.hero-grid{display:grid;grid-template-columns:1.08fr .92fr;gap:42px;align-items:center}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--teal-2);font-weight:700;margin-bottom:14px}
+.pill{display:inline-flex;align-items:center;gap:8px;padding:7px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);font-size:13px;color:#d9e8f2;margin:0 8px 8px 0}
+h1{font-family:var(--display);font-size:clamp(38px,5.4vw,60px);line-height:1.04;letter-spacing:-.03em;margin:0 0 18px;font-weight:800}
+h1 span{color:var(--teal-2)}
+.lede{font-size:18px;color:#c4d4e2;max-width:58ch;margin:0 0 24px}
+.hero-actions{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:22px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 20px;border-radius:999px;font-weight:700;font-size:15px;border:1px solid transparent;transition:transform .12s ease,background .12s ease}
+.btn:hover{text-decoration:none;transform:translateY(-1px)}
+.btn-primary{background:linear-gradient(135deg,var(--teal),var(--teal-2));color:#04110f}
+.btn-ghost{border-color:rgba(255,255,255,.24);color:#fff;background:rgba(255,255,255,.04)}
+.btn-ghost:hover{background:rgba(255,255,255,.1)}
+.hero-note{font-size:13px;color:#8ea6ba;margin:0}
+.terminal{background:#050d18;border:1px solid rgba(255,255,255,.12);border-radius:16px;box-shadow:0 30px 80px rgba(0,0,0,.4);overflow:hidden;font-family:var(--mono);font-size:13.5px;line-height:1.7}
+.terminal-bar{display:flex;align-items:center;gap:6px;padding:11px 14px;background:rgba(255,255,255,.04);border-bottom:1px solid rgba(255,255,255,.08)}
+.dot{width:10px;height:10px;border-radius:50%;background:#3a4a5c}
+.dot:nth-child(1){background:#ff5f57}.dot:nth-child(2){background:#febc2e}.dot:nth-child(3){background:#28c840}
+.terminal-title{margin-left:8px;color:#8195a8;font-size:12px}
+.terminal-body{padding:16px 18px;overflow-x:auto;white-space:pre-wrap;overflow-wrap:anywhere;color:#d7e5ef}
+.prompt{color:var(--teal-2)}
+.cmd{color:#fff}
+.block{color:#ff8b7f}
+.allow{color:#6ee7b7}
+.muted{color:#8195a8}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:38px}
+.stat{background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:16px 18px}
+.stat strong{display:block;font-family:var(--display);font-size:26px;line-height:1.1;color:#fff}
+.stat span{font-size:13px;color:#9fb4c7}
+main section{padding:70px 0;border-bottom:1px solid var(--line)}
+main section:last-of-type{border-bottom:0}
+.section-head{max-width:72ch;margin-bottom:30px}
+.kicker{color:var(--teal);font-weight:700;text-transform:uppercase;letter-spacing:.12em;font-size:12px;margin-bottom:8px}
+h2{font-family:var(--display);font-size:clamp(28px,3.6vw,40px);line-height:1.12;letter-spacing:-.02em;margin:0 0 12px;color:var(--navy)}
+h3{font-family:var(--display);font-size:20px;line-height:1.25;margin:0 0 8px;color:var(--navy)}
+p{margin:0 0 14px;color:var(--body)}
+.grid-2{display:grid;grid-template-columns:repeat(2,1fr);gap:22px}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.card{background:var(--white);border:1px solid var(--line);border-radius:var(--radius);padding:24px;box-shadow:var(--shadow-sm)}
+.card.soft{background:var(--soft)}
+.card p:last-child{margin-bottom:0}
+.icon{width:42px;height:42px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;background:var(--teal-pale);color:var(--teal);font-size:20px;font-weight:800;margin-bottom:14px}
+.tag{display:inline-block;padding:3px 9px;border-radius:999px;background:var(--teal-pale);color:#0a6b5e;font-size:11.5px;font-weight:700;letter-spacing:.02em;margin-bottom:10px}
+.codebox{background:var(--navy);color:#d7e5ef;border-radius:18px;padding:20px 22px;font-family:var(--mono);font-size:13.5px;line-height:1.75;overflow-x:auto;white-space:pre-wrap;overflow-wrap:anywhere;max-width:100%;box-shadow:var(--shadow)}
+.codebox .c{color:#7f96aa}.codebox .g{color:#6ee7b7}.codebox .y{color:#fcd34d}
+table{width:100%;border-collapse:collapse;font-size:14.5px;background:var(--white);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+th,td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:var(--soft);font-family:var(--display);color:var(--navy);font-size:13px;letter-spacing:.01em}
+tr:last-child td{border-bottom:0}
+code{font-family:var(--mono);font-size:.92em;background:var(--soft);border:1px solid var(--line);border-radius:6px;padding:1px 6px;color:#0b3b36}
+td code,th code{white-space:nowrap}
+.table-wrap{width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:16px}
+.table-wrap table{min-width:720px}
+.demo{border-radius:18px;border:1px solid var(--line);box-shadow:var(--shadow);width:100%;height:auto;display:block;background:var(--navy)}
+.split{display:grid;grid-template-columns:1fr .95fr;gap:34px;align-items:center}
+.checklist{list-style:none;padding:0;margin:0;display:grid;gap:12px}
+.checklist li{display:flex;gap:11px;align-items:flex-start;color:var(--body)}
+.checklist .tick{flex:0 0 22px;height:22px;border-radius:50%;background:var(--teal-pale);color:var(--teal);display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;margin-top:2px}
+.callout{background:linear-gradient(135deg,#07111f,#0c2630);color:#d7e5ef;border-radius:var(--radius);padding:30px;box-shadow:var(--shadow)}
+.callout h2{color:#fff;font-size:28px}
+.callout p{color:#b6cad9}
+.callout .btn-primary{margin-top:6px}
+footer{background:var(--navy);color:#9fb4c7;padding:34px 0;font-size:14px}
+footer .wrap{display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap;align-items:center}
+footer a{color:#cfe0ec}
+footer a:hover{color:#fff}
+@media(max-width:900px){.hero-grid,.split{grid-template-columns:1fr}.grid-3{grid-template-columns:1fr 1fr}.stats{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:640px){.grid-2,.grid-3{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}.nav-links{display:none}.hero{padding:54px 0 46px}main section{padding:52px 0}}
+</style>
+</head>
+<body>
+<nav class="nav" aria-label="Primary">
+  <div class="wrap nav-inner">
+    <a class="brand" href="https://www.shenouda.nl/ferrohttp/">
+      <span class="brand-mark">fh</span>
+      <span>ferrohttp</span>
+    </a>
+    <div class="nav-links">
+      <a href="#why">Why</a>
+      <a href="#capabilities">Capabilities</a>
+      <a href="#mcp-tools">MCP tools</a>
+      <a href="#quick-start">Quick start</a>
+      <a href="https://github.com/joe-shenouda/ferrohttp" target="_blank" rel="noopener">GitHub</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="hero-grid">
+      <div>
+        <div class="eyebrow">Local-first API development</div>
+        <h1>ferrohttp<br><span>Native API client. Plain-Git requests.</span></h1>
+        <p class="lede">Send requests in a native Rust + GPUI desktop app, assert them in CI with one headless binary, and let coding agents verify real endpoints through a built-in <strong>stdio MCP server</strong> &mdash; all stored as plain Git-tracked <code>.http</code> and YAML files.</p>
+        <div>
+          <span class="pill">Open source &middot; MIT</span>
+          <span class="pill">Native Rust + GPUI</span>
+          <span class="pill">Zero cloud accounts</span>
+          <span class="pill">Built-in annotated MCP</span>
+        </div>
+        <div class="hero-actions" style="margin-top:20px">
+          <a class="btn btn-primary" href="https://github.com/joe-shenouda/ferrohttp" target="_blank" rel="noopener">View on GitHub</a>
+          <a class="btn btn-ghost" href="#quick-start">Quick start</a>
+        </div>
+        <p class="hero-note">Built and maintained by Joseph Shenouda. Source of record: github.com/joe-shenouda/ferrohttp</p>
+      </div>
+      <div class="terminal" aria-label="Terminal demo">
+        <div class="terminal-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="terminal-title">ferrohttp &middot; local CLI &amp; MCP server</span></div>
+        <div class="terminal-body"><span class="prompt">$</span> <span class="cmd">ferrohttp run "Health Check" --root . --env local</span>
+<span class="allow">[PASS]</span> GET http://127.0.0.1:8080/api/v1/health -&gt; 200 (2 ms, 16 B)
+   ok status == 200 (actual=200, expected=200)
+   ok json.status == ok (actual=ok, expected=ok)
+   ok latency_ms &lt; 500 (actual=2, expected=500)
+
+<span class="prompt">$</span> <span class="cmd">ferrohttp mcp --root .</span>
+<span class="muted">{"jsonrpc":"2.0","id":2,"result":{"tools":[</span>
+<span class="muted">  {"name":"list_requests", "annotations":{"readOnlyHint":true, ...}},</span>
+<span class="muted">  {"name":"run_request",   "annotations":{"openWorldHint":true, ...}},</span>
+<span class="muted">  ... 4 tools total ... ]}}</span>
+<span class="muted"># stdout = JSON-RPC 2.0 frames only; diagnostics go to stderr</span></div>
+      </div>
+    </div>
+    <div class="stats">
+      <div class="stat"><strong>3</strong><span>workspace crates: core, CLI and GPUI desktop</span></div>
+      <div class="stat"><strong>4</strong><span>MCP tools with explicit read-only/destructive hints</span></div>
+      <div class="stat"><strong>0</strong><span>cloud accounts, telemetry or WebView runtimes</span></div>
+      <div class="stat"><strong>&lt;3 MB</strong><span>release CLI binary on Windows (2.9 MB build)</span></div>
+    </div>
+  </div>
+</header>
+
+<main>
+<section id="why">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="kicker">Why it exists</div>
+      <h2>Send, assert and automate HTTP without an Electron tax.</h2>
+      <p>API work should not require a 1 GB desktop shell, a forced cloud login or a proprietary database. ferrohttp keeps the fast path local and the request files readable, reviewable and yours.</p>
+    </div>
+    <div class="grid-2">
+      <div class="card soft">
+        <div class="icon">&#9889;</div>
+        <h3>Native rendering, plain-text collections</h3>
+        <p>The desktop client is drawn directly with GPUI (Metal, DirectX, Vulkan/Wayland-X11) &mdash; no Chromium or WebView. Every request lives in a standard <code>.http</code> file you can diff in a pull request, edit in any editor and run from CI.</p>
+      </div>
+      <div class="card soft">
+        <div class="icon">&#10003;</div>
+        <h3>Coding agents that check real responses</h3>
+        <p>Instead of guessing whether an API patch works, point Claude Code, Codex CLI, Cursor or Windsurf at <code>ferrohttp mcp</code>. They can list saved requests, run one request or the whole collection, and read back status, latency, redacted headers, body and assertion results.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="capabilities">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="kicker">Capabilities</div>
+      <h2>One Rust engine, three ways to work.</h2>
+    </div>
+    <div class="grid-3">
+      <div class="card">
+        <span class="tag">GPUI desktop</span>
+        <h3>Native GPU API client</h3>
+        <p><code>ferrohttp-ui</code> gives you a collection sidebar with color-coded method badges, URL bar, response and assertion inspector, and keyboard control: <code>Ctrl/Cmd+Enter</code> sends, <code>Ctrl/Cmd+R</code> reloads <code>.http</code> edits from disk, arrows switch requests and <code>Ctrl/Cmd+Q</code> quits.</p>
+      </div>
+      <div class="card">
+        <span class="tag">Headless runner</span>
+        <h3>CI assertions from the same files</h3>
+        <p><code>ferrohttp run</code> resolves variables, executes requests over <code>rustls</code> and evaluates inline assertions. Targets: <code>status</code>, <code>latency_ms</code>, <code>body</code>, <code>header.&lt;name&gt;</code> and <code>json.&lt;dot.path&gt;</code>. Operators: <code>==</code>, <code>!=</code>, <code>&lt;</code>, <code>&lt;=</code>, <code>&gt;</code>, <code>&gt;=</code>, <code>contains</code>. Exit codes: 0 pass, 1 assertion fail, 2 config/transport error.</p>
+      </div>
+      <div class="card">
+        <span class="tag">Plain-Git storage</span>
+        <h3>Diffable <code>.http</code> + YAML environments</h3>
+        <p>Split requests with <code>### Name</code>, declare file-local <code>@var</code> values, and commit non-secret hostnames in <code>.ferro/env.yaml</code>. Resolve <code>{{var}}</code> in URLs, headers and bodies. Review every API change like code.</p>
+      </div>
+      <div class="card">
+        <span class="tag">Importers</span>
+        <h3>Postman, OpenAPI and cURL in one command</h3>
+        <p><code>ferrohttp import postman|openapi|curl</code> converts Postman Collection v2.1 JSON, OpenAPI 3.0/3.1 JSON specs and raw cURL commands into clean <code>.http</code> blocks ready to commit or paste into <code>requests/</code>.</p>
+      </div>
+      <div class="card">
+        <span class="tag">Secret hygiene</span>
+        <h3>Pure-Rust TLS and automatic redaction</h3>
+        <p>Requests run through <code>reqwest</code> with <code>rustls-tls</code>, so there is no system OpenSSL dependency. Real credentials stay in gitignored <code>.ferro/secrets.env</code> or <code>{{$env.NAME}}</code>; <code>Authorization</code>, <code>Cookie</code>, <code>Set-Cookie</code>, <code>X-Api-Key</code> and <code>Proxy-Authorization</code> response headers are reported as <code>[REDACTED]</code>.</p>
+      </div>
+      <div class="card">
+        <span class="tag">stdio MCP</span>
+        <h3>Agent-ready server with annotations</h3>
+        <p><code>ferrohttp mcp --root .</code> speaks JSON-RPC 2.0 on stdin/stdout and exposes four tools. Each tool declares a <code>title</code> plus explicit <code>readOnlyHint</code>, <code>destructiveHint</code>, <code>idempotentHint</code> and <code>openWorldHint</code> booleans, and every tool is covered by black-box stdio tests.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="mcp-tools">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="kicker">Built-in MCP server</div>
+      <h2>Four annotated tools for coding agents.</h2>
+      <p>Run <code>ferrohttp mcp --root .</code> and point any stdio MCP client at it. Local inspection tools are marked read-only and closed-world; tools that execute saved HTTP requests are marked open-world and potentially destructive so hosts can warn before invoking them.</p>
+    </div>
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>Tool</th><th>What it does</th><th>Annotations</th></tr></thead>
+      <tbody>
+        <tr><td><code>list_requests</code></td><td>Lists discovered <code>.http</code> request IDs, names, methods, URLs, file paths and assertion counts. No network access.</td><td><code>readOnlyHint: true</code><br><code>destructiveHint: false</code><br><code>idempotentHint: true</code><br><code>openWorldHint: false</code></td></tr>
+        <tr><td><code>run_request</code></td><td>Executes one saved request by ID or name and evaluates its <code>@assert</code> rules; returns status, latency, redacted headers, body and assertion results.</td><td><code>readOnlyHint: false</code><br><code>destructiveHint: true</code><br><code>idempotentHint: false</code><br><code>openWorldHint: true</code></td></tr>
+        <tr><td><code>run_collection</code></td><td>Executes every discovered request in the workspace and returns a pass/fail summary with per-request reports.</td><td><code>readOnlyHint: false</code><br><code>destructiveHint: true</code><br><code>idempotentHint: false</code><br><code>openWorldHint: true</code></td></tr>
+        <tr><td><code>import_curl</code></td><td>Converts a raw cURL command into a clean <code>.http</code> request block. Pure local string conversion.</td><td><code>readOnlyHint: true</code><br><code>destructiveHint: false</code><br><code>idempotentHint: true</code><br><code>openWorldHint: false</code></td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p style="margin-top:16px;font-size:14.5px">The four hints follow the MCP tool-annotation contract. <code>run_request</code> and <code>run_collection</code> can issue any saved HTTP method, including <code>POST</code>, <code>PUT</code>, <code>PATCH</code> or <code>DELETE</code>, to external endpoints &mdash; so they are deliberately annotated as non-read-only, potentially destructive, non-idempotent and open-world.</p>
+    <div class="codebox" style="margin-top:22px"><span class="c">// add to your MCP client configuration</span>
+{
+  "mcpServers": {
+    "ferrohttp": {
+      "command": "/absolute/path/to/ferrohttp",
+      "args": ["mcp", "--root", "/absolute/path/to/your/requests-repo"]
+    }
+  }
+}</div>
+    <p style="margin-top:12px;font-size:14px">Stdout is strictly reserved for JSON-RPC 2.0 frames; diagnostics go to stderr.</p>
+  </div>
+</section>
+
+<section id="quick-start">
+  <div class="wrap">
+    <div class="split">
+      <div>
+        <div class="kicker">Quick start</div>
+        <h2>From clone to asserted request in a minute.</h2>
+        <ul class="checklist">
+          <li><span class="tick">&#10003;</span><span>Requires a stable Rust toolchain. Prebuilt CLI and GPUI desktop archives are available on <a href="https://github.com/joe-shenouda/ferrohttp/releases" target="_blank" rel="noopener">GitHub Releases</a>.</span></li>
+          <li><span class="tick">&#10003;</span><span>Write requests as plain <code>.http</code> files in <code>requests/</code>; commit non-secret settings in <code>.ferro/env.yaml</code> and keep tokens in gitignored <code>.ferro/secrets.env</code> or the OS environment.</span></li>
+          <li><span class="tick">&#10003;</span><span>Run <code>ferrohttp run "Health Check" --root . --env local</code> or the full suite with <code>ferrohttp run --root . --env local --json</code>.</span></li>
+          <li><span class="tick">&#10003;</span><span>Launch the native desktop client with <code>cargo run --release -p ferro-ui -- .</code> &mdash; or install the prebuilt <code>ferrohttp-ui</code> binary from Releases.</span></li>
+        </ul>
+        <div class="hero-actions" style="margin-top:22px">
+          <a class="btn btn-primary" href="https://github.com/joe-shenouda/ferrohttp#quick-start-60-seconds" target="_blank" rel="noopener">Read the quick start</a>
+          <a class="btn btn-ghost" style="color:var(--navy);border-color:var(--line)" href="https://github.com/joe-shenouda/ferrohttp/releases" target="_blank" rel="noopener">Download Releases</a>
+        </div>
+      </div>
+      <div class="codebox"><span class="c"># clone and build the headless CLI</span>
+git clone https://github.com/joe-shenouda/ferrohttp.git
+cd ferrohttp
+cargo build --release -p ferro-cli
+
+<span class="c"># list every discovered .http request</span>
+./target/release/ferrohttp list --root .
+
+<span class="c"># run every request and evaluate its @assert rules</span>
+./target/release/ferrohttp run --root . --env local
+
+<span class="c"># convert a cURL command to a clean .http block</span>
+./target/release/ferrohttp import curl \
+  'curl -X POST https://httpbin.org/post -d "{\"ok\":true}"'
+
+<span class="c"># start the stdio MCP server</span>
+./target/release/ferrohttp mcp --root .
+
+<span class="c"># launch the native GPUI desktop client</span>
+cargo run --release -p ferro-ui -- .</div>
+    </div>
+    <div style="margin-top:38px">
+      <img class="demo" src="demo.gif" alt="ferrohttp demo showing plain-Git HTTP requests, assertions and MCP tool output" loading="lazy" width="1280" height="720">
+    </div>
+  </div>
+</section>
+
+<section id="privacy">
+  <div class="wrap">
+    <div class="callout">
+      <div class="kicker" style="color:var(--teal-2)">Local-first by design</div>
+      <h2>No cloud account. No telemetry. No WebView.</h2>
+      <p>ferrohttp never phones home and requires no login. It opens network connections only to URLs you explicitly execute, stores collections as plain files on your machine and keeps real tokens out of Git via <code>.ferro/secrets.env</code> or OS environment variables.</p>
+      <p>Bodies are returned to the CLI or MCP client you invoked; MCP results and CLI JSON reports mask sensitive response headers as <code>[REDACTED]</code>. The project is MIT-licensed and listed on the <a href="https://m8ven.ai/mcp/joe-shenouda/ferrohttp" target="_blank" rel="noopener" style="color:#9ff0df">M8ven Trust Index</a>.</p>
+      <div class="hero-actions" style="margin-bottom:0">
+        <a class="btn btn-primary" href="https://github.com/joe-shenouda/ferrohttp" target="_blank" rel="noopener">GitHub repository</a>
+        <a class="btn btn-ghost" href="https://github.com/joe-shenouda/ferrohttp/blob/main/SECURITY.md" target="_blank" rel="noopener" style="color:#fff;border-color:rgba(255,255,255,.3)">Security &amp; redaction</a>
+        <a class="btn btn-ghost" href="https://github.com/joe-shenouda/ferrohttp/releases" target="_blank" rel="noopener" style="color:#fff;border-color:rgba(255,255,255,.3)">Releases</a>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div>&copy; 2026 Joseph Shenouda &middot; <a href="https://www.shenouda.nl/">www.shenouda.nl</a> &middot; <a href="https://github.com/joe-shenouda/ferrohttp" target="_blank" rel="noopener">ferrohttp on GitHub</a></div>
+    <div><a href="https://m8ven.ai/mcp/joe-shenouda/ferrohttp" target="_blank" rel="noopener">M8ven</a> &middot; <a href="https://github.com/joe-shenouda/ferrohttp/releases" target="_blank" rel="noopener">Releases</a> &middot; MIT License</div>
+  </div>
+</footer>
+</body>
+</html>

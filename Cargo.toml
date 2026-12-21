@@ -8,7 +8,7 @@ edition = "2021"
 license = "MIT"
 authors = ["Joe Shenouda"]
 repository = "https://github.com/joe-shenouda/ferrohttp"
-homepage = "https://github.com/joe-shenouda/ferrohttp"
+homepage = "https://www.shenouda.nl/ferrohttp/"
 
 [profile.release]
 opt-level = "z"
