@@ -23,11 +23,19 @@ pub async fn handle_mcp_request(root: &Path, req: &Value) -> Option<Value> {
             "tools": [
                 {
                     "name": "list_requests",
+                    "title": "List Requests",
                     "description": "List all Git-tracked .http API requests in the workspace",
-                    "inputSchema": { "type": "object", "properties": {} }
+                    "inputSchema": { "type": "object", "properties": {} },
+                    "annotations": {
+                        "readOnlyHint": true,
+                        "destructiveHint": false,
+                        "idempotentHint": true,
+                        "openWorldHint": false
+                    }
                 },
                 {
                     "name": "run_request",
+                    "title": "Run Request",
                     "description": "Execute a saved .http request by id or name and evaluate its @assert rules",
                     "inputSchema": {
                         "type": "object",
@@ -36,18 +44,32 @@ pub async fn handle_mcp_request(root: &Path, req: &Value) -> Option<Value> {
                             "env": { "type": "string" }
                         },
                         "required": ["id"]
+                    },
+                    "annotations": {
+                        "readOnlyHint": false,
+                        "destructiveHint": true,
+                        "idempotentHint": false,
+                        "openWorldHint": true
                     }
                 },
                 {
                     "name": "run_collection",
+                    "title": "Run Collection",
                     "description": "Execute all .http requests in the workspace and return pass/fail summary",
                     "inputSchema": {
                         "type": "object",
                         "properties": { "env": { "type": "string" } }
+                    },
+                    "annotations": {
+                        "readOnlyHint": false,
+                        "destructiveHint": true,
+                        "idempotentHint": false,
+                        "openWorldHint": true
                     }
                 },
                 {
                     "name": "import_curl",
+                    "title": "Import cURL",
                     "description": "Convert a raw cURL command into a clean .http request block",
                     "inputSchema": {
                         "type": "object",
@@ -56,6 +78,12 @@ pub async fn handle_mcp_request(root: &Path, req: &Value) -> Option<Value> {
                             "curl": { "type": "string" }
                         },
                         "required": ["name", "curl"]
+                    },
+                    "annotations": {
+                        "readOnlyHint": true,
+                        "destructiveHint": false,
+                        "idempotentHint": true,
+                        "openWorldHint": false
                     }
                 }
             ]

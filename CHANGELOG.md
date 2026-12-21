@@ -4,6 +4,12 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Added
+
+- Explicit MCP tool annotations (`title`, `readOnlyHint`, `destructiveHint`, `idempotentHint`, `openWorldHint`) on `list_requests`, `run_request`, `run_collection`, and `import_curl`.
+- Black-box stdio MCP integration tests covering tool discovery, annotations, and all four tools by name.
+- M8ven trust badge in the README.
+
 ### Changed
 
 - Moved the macOS GPUI desktop check into its own macOS GPUI Desktop Check workflow (runs on PRs, main pushes and tags) so macOS runner queue cancellations no longer block the required ci-ok check on Ubuntu + Windows.

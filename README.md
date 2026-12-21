@@ -11,6 +11,7 @@ A blazing-fast, **native Rust + GPUI** desktop API client, headless CI assertion
 [![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/joe-shenouda/ferrohttp/badge)](https://securityscorecards.dev/viewer/?uri=github.com/joe-shenouda/ferrohttp)
 [![Rust stable](https://img.shields.io/badge/rust-stable-orange.svg)](https://www.rust-lang.org/)
 [![Zero cloud](https://img.shields.io/badge/cloud%20accounts-0-brightgreen.svg)](#security)
+[![M8ven Score](https://m8ven.ai/badge/mcp/joe-shenouda/ferrohttp)](https://m8ven.ai/mcp/joe-shenouda/ferrohttp?s=readme)
 
 ![ferrohttp demo](docs/assets/demo.gif)
 
@@ -140,6 +141,8 @@ Point Claude Code, Codex CLI, Cursor, or Windsurf at `ferrohttp mcp` so your cod
 | `run_request` | `{"id": "...", "env": "local"}` | Runs one request and returns status, latency, redacted headers, body, and assertion results. |
 | `run_collection` | `{"env": "local"}` | Runs every request in the workspace and returns a pass/fail summary. |
 | `import_curl` | `{"name": "...", "curl": "..."}` | Converts a raw cURL string into formatted `.http` syntax. |
+
+All four tools declare explicit MCP annotations (`readOnlyHint`, `destructiveHint`, `idempotentHint`, and `openWorldHint`): `list_requests` and `import_curl` are read-only local tools, while `run_request` and `run_collection` may execute arbitrary saved requests against external hosts and are annotated accordingly. Every tool is covered by black-box stdio tests.
 
 Stdout is strictly reserved for JSON-RPC 2.0 frames; diagnostics go to stderr.
 
