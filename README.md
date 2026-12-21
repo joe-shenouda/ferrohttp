@@ -12,6 +12,7 @@ A blazing-fast, **native Rust + GPUI** desktop API client, headless CI assertion
 [![Rust stable](https://img.shields.io/badge/rust-stable-orange.svg)](https://www.rust-lang.org/)
 [![Zero cloud](https://img.shields.io/badge/cloud%20accounts-0-brightgreen.svg)](#security)
 [![M8ven Score](https://m8ven.ai/badge/mcp/joe-shenouda/ferrohttp)](https://m8ven.ai/mcp/joe-shenouda/ferrohttp?s=readme)
+[![Privacy policy](https://img.shields.io/badge/privacy-policy-0d8f7d.svg)](PRIVACY.md)
 [![Project page](https://img.shields.io/badge/project%20page-shenouda.nl-0d8f7d.svg)](https://www.shenouda.nl/ferrohttp/)
 
 **Project page:** [www.shenouda.nl/ferrohttp/](https://www.shenouda.nl/ferrohttp/)
