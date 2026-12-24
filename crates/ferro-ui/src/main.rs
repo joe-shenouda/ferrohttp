@@ -1,15 +1,17 @@
 use ferro_core::model::{ExecutionReport, RequestSpec};
-use ferro_core::runner::{build_http_client, execute_request};
+use ferro_core::runner::{
+    build_http_client, execute_request, format_as_curl, pretty_print_json_or_raw,
+};
 use ferro_core::{discover_collections, load_merged_vars};
 use gpui::{
-    actions, div, prelude::*, px, rgb, size, App, Bounds, Context, KeyBinding, SharedString,
-    Window, WindowBounds, WindowOptions,
+    actions, div, prelude::*, px, rgb, size, App, Bounds, ClipboardItem, Context, KeyBinding,
+    SharedString, Window, WindowBounds, WindowOptions,
 };
 use std::collections::BTreeMap;
 use std::path::PathBuf;
 use std::sync::Arc;
 
-actions!(ferro, [SendRequest, ReloadWorkspace, NextRequest, PrevRequest, Quit]);
+actions!(ferro, [SendRequest, CopyAsCurl, ReloadWorkspace, NextRequest, PrevRequest, Quit]);
 
 struct FerroApp {
     root: PathBuf,
@@ -77,13 +79,23 @@ impl FerroApp {
             let _ = this.update(cx, |app, cx| {
                 app.is_loading = false;
                 match result {
-                    Ok(report) => app.last_report = Some(report),
+                    Ok(report) => {
+                        app.vars.extend(report.captured_vars.clone());
+                        app.last_report = Some(report);
+                    }
                     Err(e) => app.last_error = Some(format!("{e:#}")),
                 }
                 cx.notify();
             });
         })
         .detach();
+    }
+
+    fn copy_selected_as_curl(&self, cx: &mut Context<Self>) {
+        if let Some(spec) = self.requests.get(self.selected) {
+            let cmd = format_as_curl(spec, &self.vars);
+            cx.write_to_clipboard(ClipboardItem::new_string(cmd));
+        }
     }
 
     fn method_color(method: &str) -> u32 {
@@ -173,16 +185,36 @@ impl Render for FerroApp {
             )
             .child(
                 div()
-                    .id("send-btn")
-                    .px_4()
-                    .py_1()
-                    .rounded_md()
-                    .bg(rgb(0x238636))
-                    .text_sm()
-                    .text_color(rgb(0xffffff))
-                    .cursor_pointer()
-                    .on_click(cx.listener(|this, _, _, cx| this.trigger_send(cx)))
-                    .child(if self.is_loading { "Sending..." } else { "Send (Ctrl+Enter)" }),
+                    .flex()
+                    .gap_2()
+                    .child(
+                        div()
+                            .id("copy-curl-btn")
+                            .px_3()
+                            .py_1()
+                            .rounded_md()
+                            .bg(rgb(0x21262d))
+                            .border_1()
+                            .border_color(rgb(0x30363d))
+                            .text_sm()
+                            .text_color(rgb(0xe6edf3))
+                            .cursor_pointer()
+                            .on_click(cx.listener(|this, _, _, cx| this.copy_selected_as_curl(cx)))
+                            .child("Copy as cURL"),
+                    )
+                    .child(
+                        div()
+                            .id("send-btn")
+                            .px_4()
+                            .py_1()
+                            .rounded_md()
+                            .bg(rgb(0x238636))
+                            .text_sm()
+                            .text_color(rgb(0xffffff))
+                            .cursor_pointer()
+                            .on_click(cx.listener(|this, _, _, cx| this.trigger_send(cx)))
+                            .child(if self.is_loading { "Sending..." } else { "Send (Ctrl+Enter)" }),
+                    ),
             );
 
         let response_pane = if let Some(err) = &self.last_error {
@@ -221,7 +253,7 @@ impl Render for FerroApp {
                         .border_color(rgb(0x30363d))
                         .text_xs()
                         .text_color(rgb(0xc9d1d9))
-                        .child(rep.response_body.clone()),
+                        .child(pretty_print_json_or_raw(&rep.response_body)),
                 )
         } else {
             div()
@@ -236,6 +268,7 @@ impl Render for FerroApp {
             .bg(rgb(0x0d1117))
             .flex()
             .on_action(cx.listener(|this, _: &SendRequest, _, cx| this.trigger_send(cx)))
+            .on_action(cx.listener(|this, _: &CopyAsCurl, _, cx| this.copy_selected_as_curl(cx)))
             .on_action(cx.listener(|this, _: &ReloadWorkspace, _, cx| {
                 this.reload();
                 cx.notify();
@@ -268,6 +301,8 @@ fn main() {
         cx.bind_keys([
             KeyBinding::new("cmd-enter", SendRequest, None),
             KeyBinding::new("ctrl-enter", SendRequest, None),
+            KeyBinding::new("cmd-shift-c", CopyAsCurl, None),
+            KeyBinding::new("ctrl-shift-c", CopyAsCurl, None),
             KeyBinding::new("cmd-r", ReloadWorkspace, None),
             KeyBinding::new("ctrl-r", ReloadWorkspace, None),
             KeyBinding::new("down", NextRequest, None),

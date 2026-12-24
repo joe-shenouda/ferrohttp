@@ -2,7 +2,9 @@ mod mcp;
 
 use anyhow::{Context, Result};
 use clap::{Parser, Subcommand};
-use ferro_core::importers::{import_curl_command, import_openapi_json, import_postman_v21};
+use ferro_core::importers::{
+    import_curl_command, import_insomnia_v4, import_openapi_json, import_postman_v21,
+};
 use ferro_core::runner::{build_http_client, execute_request};
 use ferro_core::{discover_collections, find_request_by_id, load_merged_vars};
 use std::path::PathBuf;
@@ -33,11 +35,11 @@ enum Commands {
         #[arg(long, default_value_t = 30)]
         timeout: u64,
     },
-    /// Convert Postman v2.1, OpenAPI 3.x, or cURL into a plain-Git .http file
+    /// Convert Postman v2.1, OpenAPI 3.x, Insomnia v4, or cURL into a plain-Git .http file
     Import {
-        #[arg(value_parser = ["postman", "openapi", "curl"])]
+        #[arg(value_parser = ["postman", "openapi", "insomnia", "curl"])]
         kind: String,
-        /// Input file path (for postman/openapi) or raw cURL string (for curl)
+        /// Input file path (for postman/openapi/insomnia) or raw cURL string (for curl)
         source: String,
         #[arg(short, long)]
         out: Option<PathBuf>,
@@ -74,7 +76,7 @@ async fn run_cli(cli: Cli) -> Result<ExitCode> {
         }
         Commands::Run { target, env, json, timeout } => {
             let (fvars, cols) = discover_collections(&cli.root)?;
-            let vars = load_merged_vars(&cli.root, env.as_deref(), &fvars)?;
+            let mut vars = load_merged_vars(&cli.root, env.as_deref(), &fvars)?;
             let client = build_http_client(timeout)?;
 
             let to_run = if let Some(t) = target {
@@ -89,6 +91,7 @@ async fn run_cli(cli: Cli) -> Result<ExitCode> {
             let mut failed = 0usize;
             for spec in &to_run {
                 let rep = execute_request(&client, spec, &vars).await?;
+                vars.extend(rep.captured_vars.clone());
                 if !rep.all_passed { failed += 1; }
                 if !json {
                     let badge = if rep.all_passed { "PASS" } else { "FAIL" };
@@ -114,6 +117,7 @@ async fn run_cli(cli: Cli) -> Result<ExitCode> {
             let http_out = match kind.as_str() {
                 "postman" => import_postman_v21(&std::fs::read_to_string(&source)?)?,
                 "openapi" => import_openapi_json(&std::fs::read_to_string(&source)?)?,
+                "insomnia" => import_insomnia_v4(&std::fs::read_to_string(&source)?)?,
                 "curl" => import_curl_command("Imported cURL", &source)?,
                 _ => unreachable!(),
             };

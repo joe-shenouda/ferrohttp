@@ -49,6 +49,12 @@ pub struct AssertionSpec {
     pub expected: String,
 }
 
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct CaptureSpec {
+    pub var_name: String,
+    pub target: String, // e.g. "json.access_token" or "header.x-request-id"
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct RequestSpec {
     pub id: String,
@@ -59,6 +65,8 @@ pub struct RequestSpec {
     pub headers: BTreeMap<String, String>,
     pub body: Option<String>,
     pub assertions: Vec<AssertionSpec>,
+    #[serde(default)]
+    pub captures: Vec<CaptureSpec>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -82,6 +90,8 @@ pub struct ExecutionReport {
     pub response_body: String,
     pub assertions: Vec<AssertionResult>,
     pub all_passed: bool,
+    #[serde(default)]
+    pub captured_vars: BTreeMap<String, String>,
 }
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]

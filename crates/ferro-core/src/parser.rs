@@ -1,5 +1,5 @@
 
-use crate::model::{AssertionSpec, EnvFile, HttpMethod, RequestSpec};
+use crate::model::{AssertionSpec, CaptureSpec, EnvFile, HttpMethod, RequestSpec};
 use anyhow::{anyhow, Context, Result};
 use std::collections::BTreeMap;
 use std::path::Path;
@@ -17,6 +17,26 @@ pub fn parse_assertion(raw_expr: &str) -> Result<AssertionSpec> {
         }
     }
     Err(anyhow!("Invalid @assert expression: '{trimmed}'"))
+}
+
+pub fn parse_capture(raw_expr: &str) -> Result<CaptureSpec> {
+    let trimmed = raw_expr.trim();
+    let (lhs, rhs) = trimmed
+        .split_once('=')
+        .ok_or_else(|| anyhow!("Invalid @capture expression: '{trimmed}'"))?;
+    let var_name = lhs.trim();
+    let target = rhs.trim();
+    if var_name.is_empty()
+        || (!target.starts_with("json.") && !target.starts_with("header."))
+    {
+        return Err(anyhow!(
+            "Invalid @capture expression (expected '<var> = json.<path>|header.<name>'): '{trimmed}'"
+        ));
+    }
+    Ok(CaptureSpec {
+        var_name: var_name.to_string(),
+        target: target.to_string(),
+    })
 }
 
 fn slugify(input: &str) -> String {
@@ -59,6 +79,7 @@ pub fn parse_http_file(path: &Path, content: &str) -> Result<(BTreeMap<String, S
         let mut method_url: Option<(HttpMethod, String)> = None;
         let mut headers = BTreeMap::new();
         let mut assertions = Vec::new();
+        let mut captures = Vec::new();
         let mut body_lines: Vec<&str> = Vec::new();
         let mut in_body = false;
 
@@ -79,6 +100,8 @@ pub fn parse_http_file(path: &Path, content: &str) -> Result<(BTreeMap<String, S
                         let c = comment.trim();
                         if let Some(expr) = c.strip_prefix("@assert") {
                             assertions.push(parse_assertion(expr)?);
+                        } else if let Some(expr) = c.strip_prefix("@capture") {
+                            captures.push(parse_capture(expr)?);
                         }
                         continue;
                     }
@@ -128,6 +151,7 @@ pub fn parse_http_file(path: &Path, content: &str) -> Result<(BTreeMap<String, S
                 headers,
                 body: if body_joined.is_empty() { None } else { Some(body_joined) },
                 assertions,
+                captures,
             });
         }
     }
