@@ -124,7 +124,8 @@ async fn captures_token_from_response_and_chains_into_next_request() {
                 let (body, extra_hdr) = if step == 0 {
                     (r#"{"access_token":"tok_abc123"}"#.to_string(), "X-Trace-Id: trace-9\r\n")
                 } else {
-                    let authed = req_txt.contains("Bearer tok_abc123") && req_txt.contains("X-Parent: trace-9");
+                    let lower_req = req_txt.to_ascii_lowercase();
+                    let authed = lower_req.contains("bearer tok_abc123") && lower_req.contains("x-parent: trace-9");
                     (format!(r#"{{"authorized":{authed}}}"#), "")
                 };
                 let resp = format!(
