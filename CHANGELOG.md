@@ -6,6 +6,10 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Added
 
+- Request chaining via `# @capture <var> = json.<path>|header.<name>` directives parsed in `ferro-core` and propagated across sequential requests in `ferro-cli` and `ferro-ui` (#6).
+- Insomnia v4 JSON export importer (`ferrohttp import insomnia <file>`) in `ferro-core` and `ferro-cli` (#5).
+- Two-space JSON response pretty-printing (with raw fallback) and secret-safe Copy-as-cURL (`Ctrl/Cmd+Shift+C`) preserving `{{$env.*}}` placeholders in `ferro-core` and `ferro-ui` (#7).
+- Root `SKILL.md` Agent Skill manifest for `npx skills add joe-shenouda/ferrohttp`.
 - Explicit MCP tool annotations (`title`, `readOnlyHint`, `destructiveHint`, `idempotentHint`, `openWorldHint`) on `list_requests`, `run_request`, `run_collection`, and `import_curl`.
 - Black-box stdio MCP integration tests covering tool discovery, annotations, and all four tools by name.
 - M8ven trust badge in the README.

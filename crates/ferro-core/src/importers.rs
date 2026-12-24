@@ -165,3 +165,66 @@ pub fn import_openapi_json(json_text: &str) -> Result<String> {
     }
     Ok(out)
 }
+
+/// Convert an Insomnia v4 JSON export into a plain-Git .http collection file.
+pub fn import_insomnia_v4(json_text: &str) -> Result<String> {
+    let root: Value = serde_json::from_str(json_text).context("Invalid Insomnia v4 JSON")?;
+    let resources = root
+        .get("resources")
+        .and_then(Value::as_array)
+        .ok_or_else(|| anyhow!("Insomnia v4 export missing top-level 'resources' array"))?;
+
+    let mut out = String::new();
+    for res in resources {
+        if res.get("_type").and_then(Value::as_str) == Some("environment") {
+            if let Some(data) = res.get("data").and_then(Value::as_object) {
+                for (k, v) in data {
+                    if let Some(val_str) = v.as_str() {
+                        out.push_str(&format!("@{k} = {val_str}\n"));
+                    }
+                }
+            }
+        }
+    }
+    if !out.is_empty() {
+        out.push('\n');
+    }
+
+    for res in resources {
+        if res.get("_type").and_then(Value::as_str) != Some("request") {
+            continue;
+        }
+        let name = res
+            .get("name")
+            .and_then(Value::as_str)
+            .unwrap_or("Unnamed Request");
+        let method = res.get("method").and_then(Value::as_str).unwrap_or("GET");
+        let url = res.get("url").and_then(Value::as_str).unwrap_or("");
+        if url.is_empty() {
+            continue;
+        }
+        let mut headers = Vec::new();
+        if let Some(h_arr) = res.get("headers").and_then(Value::as_array) {
+            for h in h_arr {
+                if h.get("disabled").and_then(Value::as_bool) == Some(true) {
+                    continue;
+                }
+                if let (Some(k), Some(v)) = (
+                    h.get("name").and_then(Value::as_str),
+                    h.get("value").and_then(Value::as_str),
+                ) {
+                    if !k.is_empty() {
+                        headers.push((k.to_string(), v.to_string()));
+                    }
+                }
+            }
+        }
+        let body = res
+            .get("body")
+            .and_then(|b| b.get("text"))
+            .and_then(Value::as_str);
+        out.push_str(&format_http_block(name, method, url, &headers, body));
+    }
+
+    Ok(out)
+}

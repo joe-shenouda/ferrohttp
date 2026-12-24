@@ -120,6 +120,76 @@ pub fn evaluate_assertion(
     }
 }
 
+pub fn pretty_print_json_or_raw(body: &str) -> String {
+    match serde_json::from_str::<Value>(body) {
+        Ok(val) => serde_json::to_string_pretty(&val).unwrap_or_else(|_| body.to_string()),
+        Err(_) => body.to_string(),
+    }
+}
+
+fn interpolate_non_env(template: &str, vars: &BTreeMap<String, String>) -> String {
+    let mut out = String::with_capacity(template.len());
+    let mut rest = template;
+    while let Some(start) = rest.find("{{") {
+        out.push_str(&rest[..start]);
+        let after = &rest[start + 2..];
+        if let Some(end) = after.find("}}") {
+            let key = after[..end].trim();
+            if key.starts_with("$env.") {
+                out.push_str("{{");
+                out.push_str(key);
+                out.push_str("}}");
+            } else if let Some(val) = vars.get(key) {
+                out.push_str(val);
+            } else {
+                out.push_str("{{");
+                out.push_str(key);
+                out.push_str("}}");
+            }
+            rest = &after[end + 2..];
+        } else {
+            out.push_str("{{");
+            rest = after;
+        }
+    }
+    out.push_str(rest);
+    out
+}
+
+fn shell_single_quote(s: &str) -> String {
+    format!("'{}'", s.replace('\'', "'\\''"))
+}
+
+/// Render a RequestSpec as a cURL command while keeping `{{$env.*}}` placeholders unresolved
+/// and redacting literal secret header values.
+pub fn format_as_curl(spec: &RequestSpec, vars: &BTreeMap<String, String>) -> String {
+    let url = interpolate_non_env(&spec.url, vars);
+    let mut parts = vec![
+        "curl".to_string(),
+        "-X".to_string(),
+        spec.method.as_str().to_string(),
+        shell_single_quote(&url),
+    ];
+    for (k, v) in &spec.headers {
+        let lower = k.to_ascii_lowercase();
+        let display_val = if v.contains("{{$env.") {
+            v.clone()
+        } else if REDACTED_HEADERS.contains(&lower.as_str()) {
+            "[REDACTED]".to_string()
+        } else {
+            interpolate_non_env(v, vars)
+        };
+        parts.push("-H".to_string());
+        parts.push(shell_single_quote(&format!("{k}: {display_val}")));
+    }
+    if let Some(body_tpl) = &spec.body {
+        let body = interpolate_non_env(body_tpl, vars);
+        parts.push("-d".to_string());
+        parts.push(shell_single_quote(&body));
+    }
+    parts.join(" ")
+}
+
 pub async fn execute_request(
     client: &Client,
     spec: &RequestSpec,
@@ -143,13 +213,16 @@ pub async fn execute_request(
         .with_context(|| format!("HTTP {} {} failed", spec.method.as_str(), resolved_url))?;
     let status_code = resp.status().as_u16();
 
+    let mut raw_headers = BTreeMap::new();
     let mut response_headers = BTreeMap::new();
     for (k, v) in resp.headers() {
         let key_str = k.as_str().to_string();
+        let raw_val = v.to_str().unwrap_or("<binary>").to_string();
+        raw_headers.insert(key_str.to_ascii_lowercase(), raw_val.clone());
         let val_str = if REDACTED_HEADERS.contains(&key_str.to_ascii_lowercase().as_str()) {
             "[REDACTED]".to_string()
         } else {
-            v.to_str().unwrap_or("<binary>").to_string()
+            raw_val
         };
         response_headers.insert(key_str, val_str);
     }
@@ -159,6 +232,23 @@ pub async fn execute_request(
     let response_bytes = bytes.len();
     let response_body = String::from_utf8_lossy(&bytes).to_string();
     let parsed_json: Option<Value> = serde_json::from_str(&response_body).ok();
+
+    let mut captured_vars = BTreeMap::new();
+    for cap in &spec.captures {
+        let extracted = if let Some(j_path) = cap.target.strip_prefix("json.") {
+            parsed_json
+                .as_ref()
+                .and_then(|root| json_path_lookup(root, j_path))
+                .map(value_to_scalar)
+        } else if let Some(h_name) = cap.target.strip_prefix("header.") {
+            raw_headers.get(&h_name.to_ascii_lowercase()).cloned()
+        } else {
+            None
+        };
+        if let Some(val) = extracted {
+            captured_vars.insert(cap.var_name.clone(), val);
+        }
+    }
 
     let assertions: Vec<AssertionResult> = spec
         .assertions
@@ -188,5 +278,6 @@ pub async fn execute_request(
         response_body,
         assertions,
         all_passed,
+        captured_vars,
     })
 }
