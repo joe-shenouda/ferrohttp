@@ -95,15 +95,32 @@ Execute from your terminal or CI (`0` = all assertions passed, `1` = assertion f
 ./target/release/ferrohttp run --root . --env local --json
 ```
 
-### 3. Migrate Off Postman, OpenAPI, or cURL in One Command
+### 3. Chain a Captured Value into the Next Request
+
+```http
+### Login
+# @capture token = json.access_token
+# @capture trace = header.x-trace-id
+POST https://api.example.com/login
+
+### Profile
+GET https://api.example.com/me
+Authorization: Bearer {{token}}
+X-Parent: {{trace}}
+```
+
+`ferrohttp run "Profile" --root .` resolves `{{token}}` and `{{trace}}` from the earlier response; captured values live only in memory. The desktop client pretty-prints JSON responses and offers secret-safe Copy as cURL (`Ctrl/Cmd+Shift+C`).
+
+### 4. Migrate Off Postman, OpenAPI, or cURL in One Command
 
 ```bash
 ferrohttp import postman collection.json -o requests/postman.http
 ferrohttp import openapi openapi.json -o requests/openapi.http
+ferrohttp import insomnia insomnia-export.json -o requests/insomnia.http
 ferrohttp import curl 'curl -X POST https://example.com/items -H "Content-Type: application/json" -d "{\"ok\":true}"' -o requests/item.http
 ```
 
-### 4. Launch the Native GPUI Desktop Client
+### 5. Launch the Native GPUI Desktop Client
 
 ```bash
 cargo run --release -p ferro-ui -- .
@@ -229,8 +246,9 @@ ferrohttp/
 - [x] Postman v2.1, OpenAPI 3.x, and cURL importers
 - [x] Built-in 4-tool stdio MCP server with automatic header redaction
 - [x] Native Rust + GPUI desktop client (`v0.1.0`)
-- [ ] Request chaining via `# @capture token = json.access_token` (`good first issue`)
-- [ ] Insomnia v4 JSON importer (`good first issue`)
-- [ ] Inline editable URL/header/body buffers & JSON pretty-printer in `ferro-ui` (`good first issue`)
+- [x] Request chaining via `# @capture <var> = json.<path>|header.<name>` across sequential requests
+- [x] Insomnia v4 JSON importer (`ferrohttp import insomnia <file>`)
+- [x] Two-space JSON pretty-printing and secret-safe Copy as cURL (`Ctrl/Cmd+Shift+C`) in `ferro-ui`
+- [x] Root `SKILL.md` Agent Skill manifest (`npx skills add joe-shenouda/ferrohttp`)
 
 See [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md), and [CHANGELOG.md](CHANGELOG.md). Licensed under **MIT**.
