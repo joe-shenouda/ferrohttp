@@ -12,24 +12,24 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#07111f">
-<title>ferrohttp — Native Rust + GPUI API Client, CLI Runner &amp; MCP Server</title>
-<meta name="description" content="ferrohttp is a fast, local-first API client with a native GPUI desktop app, headless CLI assertion runner, and built-in stdio MCP server that stores every request as plain Git-tracked .http and YAML files.">
+<title>ferrohttp — Native Rust + GPUI API Client &amp; CLI Runner</title>
+<meta name="description" content="ferrohttp is a local-first API client: a native GPUI desktop app, headless CI assertion runner and stdio MCP server, stored as Git .http files.">
 <meta name="author" content="Joseph Shenouda">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <link rel="canonical" href="https://www.shenouda.nl/ferrohttp/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Joseph Shenouda">
-<meta property="og:title" content="ferrohttp — Native Rust + GPUI API Client, CLI Runner &amp; MCP Server">
-<meta property="og:description" content="Zero-cloud API client with a native GPUI desktop app, headless CI assertion runner, Postman/OpenAPI/cURL importers, and a built-in annotated stdio MCP server. Requests stay as plain Git-tracked .http files.">
+<meta property="og:title" content="ferrohttp — Native Rust + GPUI API Client &amp; CLI Runner">
+<meta property="og:description" content="Zero-cloud API client: GPUI desktop app, CI assertion runner and MCP server. Requests stay as plain Git-tracked .http files.">
 <meta property="og:url" content="https://www.shenouda.nl/ferrohttp/">
-<meta property="og:image" content="https://www.shenouda.nl/og/v2/home.png">
+<meta property="og:image" content="https://www.shenouda.nl/og/v2/ferrohttp.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="ferrohttp — Native Rust + GPUI API Client, CLI Runner &amp; MCP Server">
-<meta name="twitter:description" content="Zero-cloud API client with a native GPUI desktop app, headless CI assertion runner, and built-in annotated stdio MCP server — stored as plain Git-tracked .http files.">
-<meta name="twitter:image" content="https://www.shenouda.nl/og/v2/home.png">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"ferrohttp","alternateName":"ferrohttp-ui","url":"https://www.shenouda.nl/ferrohttp/","description":"Fast local-first API client with a native Rust + GPUI desktop app, headless CLI assertion runner, and built-in stdio MCP server with plain-Git .http collections.","applicationCategory":"DeveloperApplication","operatingSystem":"Windows, macOS, Linux","inLanguage":"en","softwareVersion":"0.1.1","license":"https://opensource.org/licenses/MIT","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"sameAs":["https://github.com/joe-shenouda/ferrohttp","https://m8ven.ai/mcp/joe-shenouda/ferrohttp"],"author":{"@type":"Person","name":"Joseph Shenouda","url":"https://www.shenouda.nl/"},"publisher":{"@type":"Person","name":"Joseph Shenouda","url":"https://www.shenouda.nl/"}}</script>
+<meta name="twitter:title" content="ferrohttp — Native Rust + GPUI API Client &amp; CLI Runner">
+<meta name="twitter:description" content="Zero-cloud API client: GPUI desktop app, CI assertion runner and MCP server. Requests stay as plain Git-tracked .http files.">
+<meta name="twitter:image" content="https://www.shenouda.nl/og/v2/ferrohttp.png">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "ferrohttp", "alternateName": "ferrohttp-ui", "url": "https://www.shenouda.nl/ferrohttp/", "description": "ferrohttp is a local-first API client: a native GPUI desktop app, headless CI assertion runner and stdio MCP server, stored as Git .http files.", "applicationCategory": "DeveloperApplication", "operatingSystem": "Windows, macOS, Linux", "inLanguage": "en", "softwareVersion": "0.1.1", "license": "https://opensource.org/licenses/MIT", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}, "sameAs": ["https://github.com/joe-shenouda/ferrohttp", "https://m8ven.ai/mcp/joe-shenouda/ferrohttp"], "author": {"@type": "Person", "name": "Joseph Shenouda", "url": "https://www.shenouda.nl/"}, "publisher": {"@type": "Person", "name": "Joseph Shenouda", "url": "https://www.shenouda.nl/"}}</script>
 <style>
 @font-face{font-family:'DM Sans';font-style:normal;font-weight:400;src:url(/cf-fonts/v/dm-sans/5.2.8/latin/wght/normal.woff2) format('woff2');font-display:swap;}
 :root{
@@ -231,12 +231,12 @@ footer a:hover{color:#fff}
       <div class="card">
         <span class="tag">Plain-Git storage</span>
         <h3>Diffable <code>.http</code> + YAML environments</h3>
-        <p>Split requests with <code>### Name</code>, declare file-local <code>@var</code> values, and commit non-secret hostnames in <code>.ferro/env.yaml</code>. Resolve <code>{{var}}</code> in URLs, headers and bodies. Review every API change like code.</p>
+        <p>Split requests with <code>### Name</code>, declare file-local <code>@var</code> values, and commit non-secret hostnames in <code>.ferro/env.yaml</code>. Resolve <code>{{var}}</code> in URLs, headers and bodies. Review every API change like code. <code># @capture token = json.access_token</code> or <code>header.&lt;name&gt;</code> carries a value from one response into the next request URL, headers or body; the desktop client pretty-prints JSON responses and offers secret-safe Copy as cURL (<code>Ctrl/Cmd+Shift+C</code>).</p>
       </div>
       <div class="card">
         <span class="tag">Importers</span>
-        <h3>Postman, OpenAPI and cURL in one command</h3>
-        <p><code>ferrohttp import postman|openapi|curl</code> converts Postman Collection v2.1 JSON, OpenAPI 3.0/3.1 JSON specs and raw cURL commands into clean <code>.http</code> blocks ready to commit or paste into <code>requests/</code>.</p>
+        <h3>Postman, Insomnia, OpenAPI and cURL in one command</h3>
+        <p><code>ferrohttp import postman|insomnia|openapi|curl</code> converts Postman Collection v2.1 JSON, Insomnia v4 JSON exports, OpenAPI 3.0/3.1 JSON specs and raw cURL commands into clean <code>.http</code> blocks ready to commit or paste into <code>requests/</code>.</p>
       </div>
       <div class="card">
         <span class="tag">Secret hygiene</span>
@@ -349,6 +349,9 @@ cargo run --release -p ferro-ui -- .</div>
   <div class="wrap">
     <div>&copy; 2026 Joseph Shenouda &middot; <a href="https://www.shenouda.nl/">www.shenouda.nl</a> &middot; <a href="https://github.com/joe-shenouda/ferrohttp" target="_blank" rel="noopener">ferrohttp on GitHub</a></div>
     <div><a href="https://m8ven.ai/mcp/joe-shenouda/ferrohttp" target="_blank" rel="noopener">M8ven</a> &middot; <a href="https://github.com/joe-shenouda/ferrohttp/releases" target="_blank" rel="noopener">Releases</a> &middot; MIT License</div>
+  </div>
+  <div class="wrap" style="display:block;border-top:1px solid rgba(159,180,199,.22);margin-top:22px;padding-top:16px;line-height:1.9">
+    <p style="margin:0"><strong>Also published on shenouda.nl:</strong> <a style="display:inline" href="https://www.shenouda.nl/threat-actor/">Threat Actor Intelligence Platform</a> &middot; <a style="display:inline" href="https://www.shenouda.nl/comparison/">CTI Directory &amp; Pricing Explorer</a> &middot; <a style="display:inline" href="https://www.shenouda.nl/cti-handbook/">Cyber Intel Handbook</a> &middot; <a style="display:inline" href="https://www.shenouda.nl/cyber-intel-en/">The Epic CTI Handbook</a> &middot; <a style="display:inline" href="https://www.shenouda.nl/2025-breach-audit/">2025 Global Corporate Breach Audit</a> &middot; <a style="display:inline" href="https://www.shenouda.nl/cybersecurity-essentials/">Cybersecurity Essentials, Master Edition</a> &middot; <a style="display:inline" href="https://www.shenouda.nl/red-blue-purple-team/">Red Blue Purple Teaming Strategy</a> &middot; <a style="display:inline" href="https://www.shenouda.nl/zen-osi-model/">The ZEN OSI Model</a> &middot; <a style="display:inline" href="https://www.shenouda.nl/index.html">Cyber Consult</a> &middot; <a style="display:inline" href="https://www.shenouda.nl/joe-shenouda-consult/">Insights &amp; Advisory</a> &middot; <a style="display:inline" href="https://www.shenouda.nl/projects/">All 174 projects</a></p>
   </div>
 </footer>
 </body>
