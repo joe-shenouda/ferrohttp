@@ -1,0 +1,21 @@
+### Sample GET — Todo (JSONPlaceholder)
+# @assert status == 200
+# @assert json.id == 1
+GET https://jsonplaceholder.typicode.com/todos/1
+Accept: application/json
+
+### Sample GET — Request headers (httpbin)
+# @assert status == 200
+GET https://httpbin.org/get?source=ferrohttp
+Accept: application/json
+
+### Sample POST — Create a post (JSONPlaceholder)
+# @assert status == 201
+POST https://jsonplaceholder.typicode.com/posts
+Content-Type: application/json
+
+{
+  "title": "ferrohttp starter request",
+  "body": "Edit or add .http files, then press Ctrl+R.",
+  "userId": 1
+}

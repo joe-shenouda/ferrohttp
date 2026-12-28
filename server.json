@@ -3,7 +3,7 @@
   "name": "io.github.joe-shenouda/ferrohttp",
   "title": "ferrohttp",
   "description": "Native Rust API client and CLI test runner with a built-in stdio MCP server for .http files.",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "websiteUrl": "https://www.shenouda.nl/ferrohttp/",
   "repository": {
     "url": "https://github.com/joe-shenouda/ferrohttp",
