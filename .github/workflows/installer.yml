@@ -1,0 +1,94 @@
+name: Build Windows Installer
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing release tag to build the installer for (e.g. v0.2.0)"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: installer-${{ inputs.tag }}
+  cancel-in-progress: false
+
+jobs:
+  build-installer:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Download tagged Windows archive and stage payload
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if (Test-Path .\installer\payload) { Remove-Item .\installer\payload -Recurse -Force }
+          if (Test-Path .\installer\download) { Remove-Item .\installer\download -Recurse -Force }
+          New-Item -ItemType Directory -Force -Path .\installer\payload, .\installer\download | Out-Null
+          gh release download $env:TAG --pattern 'ferrohttp-*-x86_64-pc-windows-msvc.tar.gz' --dir .\installer\download --clobber
+          $arch = Get-ChildItem .\installer\download -Filter '*.tar.gz' | Select-Object -First 1
+          tar -xzf $arch.FullName -C .\installer\payload
+          if ($LASTEXITCODE -ne 0) { throw "tar extract failed ($LASTEXITCODE)" }
+
+      - name: Install Inno Setup if needed
+        shell: pwsh
+        run: |
+          $iscc = Join-Path ${{env:ProgramFiles(x86)} 'Inno Setup 6\ISCC.exe'
+          if (-not (Test-Path $iscc)) {
+            choco install innosetup -y --no-progress
+            if ($LASTEXITCODE -ne 0) { throw "choco install innosetup failed ($LASTEXITCODE)" }
+          }
+          if (-not (Test-Path $iscc)) {
+            $iscc = (Get-ChildItem 'C:\Program Files (x86)\Inno Setup*' -Recurse -Filter ISCC.exe -ErrorAction SilentlyContinue | Select-Object -First 1).FullName
+          }
+          if (-not $iscc) { throw 'ISCC.exe not found after install' }
+          Write-Host "ISCC: $iscc"
+
+      - name: Compile installer and smoke-test silent install
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $version = $env:TAG.TrimStart('v')
+          $iscc = Join-Path ${{env:ProgramFiles(x86)} 'Inno Setup 6\ISCC.exe'
+          if (-not (Test-Path $iscc)) {
+            $iscc = (Get-ChildItem 'C:\Program Files (x86)\Inno Setup*' -Recurse -Filter ISCC.exe -ErrorAction SilentlyContinue | Select-Object -First 1).FullName
+          }
+          Push-Location .\installer
+          try {
+            & $iscc "/DAppVersion=$version" 'ferrohttp.iss'
+            if ($LASTEXITCODE -ne 0) { throw "ISCC failed ($LASTEXITCODE)" }
+          } finally { Pop-Location }
+          $installer = Get-ChildItem .\installer\output -Filter '*.exe' | Select-Object -First 1
+          if (-not $installer) { throw 'installer exe not found' }
+          Get-Item $installer.FullName | Select-Object FullName, Length | Format-List
+          $dir = Join-Path $env:RUNNER_TEMP 'ferrohttp-install-test'
+          if (Test-Path $dir) { Remove-Item $dir -Recurse -Force }
+          $p = Start-Process -FilePath $installer.FullName -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART',"/DIR=$dir" -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "installer exited $($p.ExitCode)" }
+          if (-not (Test-Path (Join-Path $dir 'ferrohttp-ui.exe'))) { throw 'installed UI exe missing' }
+          if (-not (Test-Path (Join-Path $dir 'ferrohttp.exe'))) { throw 'installed CLI exe missing' }
+
+          & (Join-Path $dir 'ferrohttp.exe') --version
+          if ($LASTEXITCODE -ne 0) { throw "installed CLI --version exited $LASTEXITCODE" }
+          $uninst = Join-Path $dir 'unins000.exe'
+          if (Test-Path $uninst) { Start-Process -FilePath $uninst -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART' -Wait }
+
+      - name: Compute checksum and attach installer to release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $installer = Get-ChildItem .\installer\output -Filter '*.exe' | Select-Object -First 1
+          $hash = (Get-FileHash $installer.FullName -Algorithm SHA256).Hash.ToLower()
+          "$hash  $($installer.Name)" | Set-Content -Encoding ascii .\installer\output\SHA256SUMS-installer.txt
+          gh release upload $env:TAG $installer.FullName .\installer\output\SHA256SUMS-installer.txt --clobber

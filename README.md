@@ -52,7 +52,9 @@ Modern API clients turned a simple job—sending HTTP requests and sharing colle
 ## Quick Start (60 Seconds)
 
 ### 1. Download or Build
-Download a prebuilt binary from [Releases](https://github.com/joe-shenouda/ferrohttp/releases), or build locally with stable Rust:
+Download a prebuilt binary from [Releases](https://github.com/joe-shenouda/ferrohttp/releases), or build locally with stable Rust.
+
+**Windows installer:** download ferrohttp-setup-v0.2.0.exe from [Releases](https://github.com/joe-shenouda/ferrohttp/releases/latest) and run it: it installs ferrohttp-ui.exe and ferrohttp.exe with Start Menu and optional desktop shortcuts. The portable .tar.gz archives remain available. Installers are unsigned while code-signing certificate secrets are not configured, so Windows SmartScreen may show an "Unknown publisher" warning; verify the SHA-256 against the release checksums.
 
 ```bash
 git clone https://github.com/joe-shenouda/ferrohttp.git
