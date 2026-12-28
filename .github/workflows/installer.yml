@@ -53,6 +53,8 @@ jobs:
 
       - name: Compile installer and smoke-test silent install
         shell: pwsh
+        env:
+          TAG: ${{ inputs.tag }}
         run: |
           $ErrorActionPreference = 'Stop'
           $version = $env:TAG.TrimStart('v')
