@@ -187,7 +187,15 @@ impl Render for FerroApp {
                             .text_color(rgb(Self::method_color(req.method.as_str())))
                             .child(req.method.as_str()),
                     )
-                    .child(div().text_sm().text_color(rgb(0xe6edf3)).child(req.name.clone()))
+                    .child(
+                        div()
+                            .flex_1()
+                            .min_w(px(0.0))
+                            .truncate()
+                            .text_sm()
+                            .text_color(rgb(0xe6edf3))
+                            .child(req.name.clone()),
+                    )
             }))
             .child(
                 div()
@@ -207,10 +215,13 @@ impl Render for FerroApp {
             .child(
                 div()
                     .flex()
+                    .flex_1()
+                    .min_w(px(0.0))
                     .gap_3()
                     .items_center()
                     .child(
                         div()
+                            .flex_shrink_0()
                             .text_sm()
                             .text_color(rgb(
                                 current.as_ref().map(|r| Self::method_color(r.method.as_str())).unwrap_or(0x8b949e)
@@ -219,6 +230,9 @@ impl Render for FerroApp {
                     )
                     .child(
                         div()
+                            .flex_1()
+                            .min_w(px(0.0))
+                            .truncate()
                             .text_sm()
                             .text_color(rgb(0xe6edf3))
                             .child(
@@ -232,6 +246,7 @@ impl Render for FerroApp {
             .child(
                 div()
                     .flex()
+                    .flex_shrink_0()
                     .gap_2()
                     .child(
                         div()
@@ -351,7 +366,15 @@ impl Render for FerroApp {
             }))
             .on_action(|_: &Quit, _, cx| cx.quit())
             .child(sidebar)
-            .child(div().flex_1().flex().flex_col().child(top_bar).child(response_pane))
+            .child(
+                div()
+                    .flex_1()
+                    .min_w(px(0.0))
+                    .flex()
+                    .flex_col()
+                    .child(top_bar)
+                    .child(response_pane),
+            )
     }
 }
 
