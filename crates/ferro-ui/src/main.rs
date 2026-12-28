@@ -1,4 +1,5 @@
 use ferro_core::model::{ExecutionReport, RequestSpec};
+use ferro_core::parser::parse_http_file;
 use ferro_core::runner::{
     build_http_client, execute_request, format_as_curl, pretty_print_json_or_raw,
 };
@@ -8,8 +9,10 @@ use gpui::{
     SharedString, Window, WindowBounds, WindowOptions,
 };
 use std::collections::BTreeMap;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::sync::Arc;
+
+const STARTER_HTTP: &str = include_str!("../../../requests/00-starter.http");
 
 actions!(ferro, [SendRequest, CopyAsCurl, ReloadWorkspace, NextRequest, PrevRequest, Quit]);
 
@@ -22,6 +25,7 @@ struct FerroApp {
     is_loading: bool,
     last_report: Option<ExecutionReport>,
     last_error: Option<String>,
+    using_starter: bool,
 }
 
 impl FerroApp {
@@ -38,6 +42,7 @@ impl FerroApp {
             is_loading: false,
             last_report: None,
             last_error: None,
+            using_starter: false,
         };
         app.reload();
         app
@@ -48,10 +53,27 @@ impl FerroApp {
             Ok((fvars, cols)) => {
                 self.vars = load_merged_vars(&self.root, None, &fvars).unwrap_or_default();
                 self.requests = cols.into_iter().flat_map(|c| c.requests).collect();
+                self.using_starter = false;
+                self.last_error = None;
+                if self.requests.is_empty() {
+                    let starter_path = self.root.join("00-starter.http");
+                    match parse_http_file(&starter_path, STARTER_HTTP) {
+                        Ok((_, starter_requests)) if !starter_requests.is_empty() => {
+                            self.requests = starter_requests;
+                            self.using_starter = true;
+                        }
+                        Ok(_) => {
+                            self.last_error = Some(format!(
+                                "No .http files found in {}. Add requests and press Ctrl+R.",
+                                self.root.display()
+                            ));
+                        }
+                        Err(e) => self.last_error = Some(format!("Starter sample failed: {e}")),
+                    }
+                }
                 if self.selected >= self.requests.len() {
                     self.selected = 0;
                 }
-                self.last_error = None;
             }
             Err(e) => self.last_error = Some(format!("Workspace load failed: {e}")),
         }
@@ -112,6 +134,19 @@ impl FerroApp {
 impl Render for FerroApp {
     fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let current = self.requests.get(self.selected).cloned();
+        let sidebar_label = if self.using_starter {
+            format!("STARTER SAMPLE ({})", self.requests.len())
+        } else {
+            format!("COLLECTIONS ({})", self.requests.len())
+        };
+        let workspace_hint = if self.using_starter {
+            format!(
+                "Built-in samples shown. Add .http files in {} and press Ctrl+R.",
+                self.root.display()
+            )
+        } else {
+            format!("Workspace: {}. Press Ctrl+R to reload.", self.root.display())
+        };
 
         let sidebar = div()
             .w(px(280.0))
@@ -127,7 +162,7 @@ impl Render for FerroApp {
                 div()
                     .text_sm()
                     .text_color(rgb(0x8b949e))
-                    .child(format!("COLLECTIONS ({})", self.requests.len())),
+                    .child(sidebar_label),
             )
             .children(self.requests.iter().enumerate().map(|(idx, req)| {
                 let is_sel = idx == self.selected;
@@ -152,8 +187,22 @@ impl Render for FerroApp {
                             .text_color(rgb(Self::method_color(req.method.as_str())))
                             .child(req.method.as_str()),
                     )
-                    .child(div().text_sm().text_color(rgb(0xe6edf3)).child(req.name.clone()))
-            }));
+                    .child(
+                        div()
+                            .flex_1()
+                            .min_w(px(0.0))
+                            .truncate()
+                            .text_sm()
+                            .text_color(rgb(0xe6edf3))
+                            .child(req.name.clone()),
+                    )
+            }))
+            .child(
+                div()
+                    .text_xs()
+                    .text_color(rgb(0x8b949e))
+                    .child(workspace_hint),
+            );
 
         let top_bar = div()
             .h(px(52.0))
@@ -166,10 +215,13 @@ impl Render for FerroApp {
             .child(
                 div()
                     .flex()
+                    .flex_1()
+                    .min_w(px(0.0))
                     .gap_3()
                     .items_center()
                     .child(
                         div()
+                            .flex_shrink_0()
                             .text_sm()
                             .text_color(rgb(
                                 current.as_ref().map(|r| Self::method_color(r.method.as_str())).unwrap_or(0x8b949e)
@@ -178,14 +230,23 @@ impl Render for FerroApp {
                     )
                     .child(
                         div()
+                            .flex_1()
+                            .min_w(px(0.0))
+                            .truncate()
                             .text_sm()
                             .text_color(rgb(0xe6edf3))
-                            .child(current.as_ref().map(|r| r.url.clone()).unwrap_or_else(|| "No .http files found".into())),
+                            .child(
+                                current
+                                    .as_ref()
+                                    .map(|r| r.url.clone())
+                                    .unwrap_or_else(|| format!("No requests in {}", self.root.display())),
+                            ),
                     ),
             )
             .child(
                 div()
                     .flex()
+                    .flex_shrink_0()
                     .gap_2()
                     .child(
                         div()
@@ -255,12 +316,30 @@ impl Render for FerroApp {
                         .text_color(rgb(0xc9d1d9))
                         .child(pretty_print_json_or_raw(&rep.response_body)),
                 )
+        } else if self.requests.is_empty() {
+            div()
+                .p_4()
+                .flex()
+                .flex_col()
+                .gap_2()
+                .child(
+                    div()
+                        .text_sm()
+                        .text_color(rgb(0xf85149))
+                        .child(format!("No .http files found in {}", self.root.display())),
+                )
+                .child(
+                    div()
+                        .text_sm()
+                        .text_color(rgb(0x8b949e))
+                        .child("Create requests/demo.http (or run: ferrohttp import curl \"https://example.com\" -o requests/demo.http) and press Ctrl+R."),
+                )
         } else {
             div()
                 .p_4()
                 .text_sm()
                 .text_color(rgb(0x8b949e))
-                .child("Select a request on the left and press Send (Ctrl+Enter / Cmd+Enter).")
+                .child("Press Send (Ctrl+Enter / Cmd+Enter) to run the selected request. Up/Down switches requests, Ctrl+R reloads .http files.")
         };
 
         div()
@@ -287,15 +366,44 @@ impl Render for FerroApp {
             }))
             .on_action(|_: &Quit, _, cx| cx.quit())
             .child(sidebar)
-            .child(div().flex_1().flex().flex_col().child(top_bar).child(response_pane))
+            .child(
+                div()
+                    .flex_1()
+                    .min_w(px(0.0))
+                    .flex()
+                    .flex_col()
+                    .child(top_bar)
+                    .child(response_pane),
+            )
     }
 }
 
+fn has_requests(root: &Path) -> bool {
+    discover_collections(root)
+        .map(|(_, cols)| cols.iter().any(|c| !c.requests.is_empty()))
+        .unwrap_or(false)
+}
+
+fn resolve_root(explicit: Option<PathBuf>) -> PathBuf {
+    if let Some(path) = explicit {
+        return path;
+    }
+    let cwd = std::env::current_dir().unwrap_or_else(|_| PathBuf::from("."));
+    if has_requests(&cwd) {
+        return cwd;
+    }
+    if let Ok(exe) = std::env::current_exe() {
+        if let Some(dir) = exe.parent() {
+            if has_requests(dir) {
+                return dir.to_path_buf();
+            }
+        }
+    }
+    cwd
+}
+
 fn main() {
-    let root = std::env::args()
-        .nth(1)
-        .map(PathBuf::from)
-        .unwrap_or_else(|| std::env::current_dir().unwrap_or_else(|_| PathBuf::from(".")));
+    let root = resolve_root(std::env::args().nth(1).map(PathBuf::from));
 
     gpui_platform::application().run(move |cx: &mut App| {
         cx.bind_keys([
