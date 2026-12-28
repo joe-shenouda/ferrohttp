@@ -80,7 +80,7 @@ jobs:
           if (-not (Test-Path (Join-Path $dir '.ferro\env.yaml'))) { throw 'installed .ferro env missing' }
           $listed = (& (Join-Path $dir 'ferrohttp.exe') list --root $dir 2>&1 | Out-String)
           if ($LASTEXITCODE -ne 0) { throw "installed CLI list exited $LASTEXITCODE" }
-          if ($listed -notmatch 'Sample GET') { throw 'installed starter requests were not discovered' }
+          if ($listed -notmatch '00-starter' -or $listed -notmatch 'sample-get-todo') { throw 'installed starter requests were not discovered' }
 
           & (Join-Path $dir 'ferrohttp.exe') --version
           if ($LASTEXITCODE -ne 0) { throw "installed CLI --version exited $LASTEXITCODE" }
