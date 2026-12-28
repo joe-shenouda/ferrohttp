@@ -158,7 +158,8 @@ footer a:hover{color:#fff}
           <span class="pill">Built-in annotated MCP</span>
         </div>
         <div class="hero-actions" style="margin-top:20px">
-          <a class="btn btn-primary" href="https://github.com/joe-shenouda/ferrohttp" target="_blank" rel="noopener">View on GitHub</a>
+          <a class="btn btn-primary" href="https://github.com/joe-shenouda/ferrohttp/releases/download/v0.2.0/ferrohttp-setup-v0.2.0.exe" target="_blank" rel="noopener">Download Windows installer</a>
+          <a class="btn btn-ghost" href="https://github.com/joe-shenouda/ferrohttp" target="_blank" rel="noopener">View on GitHub</a>
           <a class="btn btn-ghost" href="#quick-start">Quick start</a>
         </div>
         <p class="hero-note">Built and maintained by Joseph Shenouda. Source of record: github.com/joe-shenouda/ferrohttp</p>
@@ -301,7 +302,13 @@ footer a:hover{color:#fff}
           <a class="btn btn-ghost" style="color:var(--navy);border-color:var(--line)" href="https://github.com/joe-shenouda/ferrohttp/releases" target="_blank" rel="noopener">Download Releases</a>
         </div>
       </div>
-      <div class="codebox"><span class="c"># clone and build the headless CLI</span>
+      <div class="hero-actions" style="margin:0 0 14px">
+  <a class="btn btn-primary" href="https://github.com/joe-shenouda/ferrohttp/releases/download/v0.2.0/ferrohttp-setup-v0.2.0.exe" target="_blank" rel="noopener">Download ferrohttp-setup-v0.2.0.exe</a>
+  <a class="btn btn-ghost" href="https://github.com/joe-shenouda/ferrohttp/releases/download/v0.2.0/ferrohttp-v0.2.0-x86_64-pc-windows-msvc.tar.gz" target="_blank" rel="noopener" style="color:var(--navy);border-color:var(--line);background:#fff">Download portable Windows archive</a>
+  <a class="btn btn-ghost" href="https://github.com/joe-shenouda/ferrohttp/releases/tag/v0.2.0" target="_blank" rel="noopener" style="color:var(--navy);border-color:var(--line);background:#fff">Release notes &amp; checksums</a>
+</div>
+<p style="margin:0 0 22px;color:var(--muted,#5b6b7c);font-size:14px">Installs ferrohttp-ui.exe and ferrohttp.exe with Start Menu and desktop shortcuts. Unsigned while code-signing certificate secrets are not configured; SmartScreen may warn. Verify the SHA-256 against SHA256SUMS-installer.txt.</p>
+<div class="codebox"><span class="c"># clone and build the headless CLI</span>
 git clone https://github.com/joe-shenouda/ferrohttp.git
 cd ferrohttp
 cargo build --release -p ferro-cli
